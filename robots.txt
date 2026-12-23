@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vijay301299.github.io/Rolefit/sitemap.xml

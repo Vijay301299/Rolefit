@@ -10,7 +10,6 @@ if(stop.has(t.toLowerCase())||k.length<2||/^https?$/.test(k))continue
 labels.set(k,t);weights.set(k,(weights.get(k)||0)+1+(/^[A-Z]{2}/.test(t)?1:0))
 }
 let known=new Set(tokens(res).map(stem)), ranked=[...weights.keys()].sort((a,b)=>weights.get(b)-weights.get(a))
-ranked=ranked.slice(0,30)
 const phrases=['accounts payable','accounts receivable','general ledger','sap fico','sap fi','sap co','asset accounting','record to report','month end','cost center','bank reconciliation','financial reporting','s/4hana','power bi','balance sheet','internal controls','cash flow','business process','data migration','fixed assets']
 const normalized=s=>' '+s.toLowerCase().replace(/[-–,;:.()•\s]+/g,' ')+' '
 const relevant=phrases.filter(p=>normalized(job).includes(' '+p+' '))
@@ -63,4 +62,27 @@ let pos=lines.findIndex(x=>heading.test(x.trim()))
 lines.splice(pos>0?pos:Math.min(lines.length,lines[1]?.startsWith('Target role:')?2:1),0,'Professional Summary',paragraph,'')
 }
 return lines.join('\n')
+}
+
+// Use the same token, plural and phrase rules as the match above.
+// Retain original punctuation and line numbering, even for wrapped phrases.
+export function evidence(job,missing){
+ const lines=job.split('\n'),first=new Map()
+ lines.forEach((line,i)=>{
+  for(const term of tokens(line))if(!first.has(stem(term)))first.set(stem(term),i)
+ })
+ const quotes=new Map()
+ for(const term of missing){
+  let i=first.get(stem(term)),end=i
+  if(term.includes(' ')){
+   const phrase=term.split(' ').join('[-–,;:.()•\\s]+')
+   const hit=new RegExp('(?:^|(?<=[-–,;:.()•\\s]))'+phrase+'(?=$|[-–,;:.()•\\s])','i').exec(job)
+   if(hit){
+    i=job.slice(0,hit.index).split('\n').length-1
+    end=i+hit[0].split('\n').length-1
+   }
+  }
+  if(i!==undefined)quotes.set(term,{number:i+1,end:end+1,line:lines.slice(i,end+1).join('\n')})
+ }
+ return quotes
 }

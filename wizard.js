@@ -30,7 +30,10 @@ if(repeat)fields.append(button('+ Add another '+repeat,()=>{data[step].push({});
 $('previous').hidden=!step;$('continue').textContent=last?'Generate resume':'Continue'
 $('notice').textContent='';box.scrollTop=0
 }
-$('resetForm').onclick=()=>{if(confirm('Clear the questionnaire answers and start a new resume?')){step=0;data=questions.map(()=>[{}]);draw()}}
+function reset(){
+ step=0;data=questions.map(()=>[{}]);fields.replaceChildren();$('preview').textContent=''
+}
+$('resetForm').onclick=()=>{if(confirm('Clear the questionnaire answers and start a new resume?')){reset();draw()}}
 $('builder').onclick=()=>{box.showModal();draw()}
 $('previous').onclick=()=>{step--;draw()}
 $('answers').onsubmit=e=>{
@@ -42,4 +45,5 @@ $('notice').textContent='Go back and add at least one qualification, experience,
 }
 box.close();finish(source,data[0][0].role||'',data[5][0].job||'',data[5][0].company||'')
 }
+return reset
 }
