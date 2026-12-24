@@ -177,3 +177,6 @@ export function setupSpecificity($){
   }
   return {render,clear}
 }
+
+// Share the same wording and detail checks with practice answers.
+export {fillers, tool as systemPattern, hasFigure}

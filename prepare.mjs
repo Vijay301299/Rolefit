@@ -1,3 +1,4 @@
+import {setupInterview} from './mock-session.mjs'
 import {extract,story,walkthrough,likely,status} from './prep-model.mjs'
 import {bank,sample} from './question-bank.js'
 import {downloadPrep} from './prep-sheet.mjs'
@@ -59,6 +60,7 @@ function restore(model,records){
 }
 
 export function setupPrepare($){
+  const interview=setupInterview($)
   const container=$('prepare'),notice=$('prepSave'),list=$('prepLines'),work=$('prepWork')
   let current=null,active=0,request=0
   const unavailable='Notes are only in this tab. Browser storage is unavailable or full. Download your prep sheet before leaving.'
@@ -219,6 +221,7 @@ export function setupPrepare($){
     else progress()
   }
   function reset(){
+    interview.reset()
     request++
     current=null
     active=0
@@ -256,6 +259,7 @@ export function setupPrepare($){
     $('prepMessage').textContent=''
     $('result').hidden=true
     container.hidden=false
+    interview.configure(current,$('jd').value)
     render()
     $('prepTitle').focus({preventScroll:true})
     scrollTo(0,0)

@@ -103,6 +103,42 @@
 <div class="row"><button class="outline" id="prepWord">Word</button><button class="outline" id="prepPDF">PDF</button></div>
 <span id="prepMessage" role="status"></span></div>
 </div>
+<section id="mockEntry" aria-labelledby="mockEntryTitle">
+<div class="row"><h3 id="mockEntryTitle">Mock interview</h3><strong id="mockSize" class="end"></strong></div>
+<p id="mockBasis"></p>
+<div id="mockGap" hidden><strong>No practice questions for this skill yet</strong><p id="mockMissing"></p></div>
+<div class="row"><button id="mockStart" class="primary">Start mock interview</button>
+<label id="mockTimerOption"><input type="checkbox" id="mockTimed" autocomplete="off"> Time each answer</label></div>
+<small id="mockInfo">Type one answer at a time. Your answers and self-ratings stay in this tab until you finish or leave the session.</small>
+</section>
+<section id="mockSession" hidden aria-labelledby="mockTitle">
+<div class="row"><button id="mockLeave">← Exit interview</button><strong id="mockPosition" class="end"></strong></div>
+<h2 id="mockTitle">Mock interview</h2>
+<progress id="mockBar" aria-labelledby="mockPosition"></progress>
+<div class="row mockMeta"><b id="mockGroup"></b>
+<div id="mockClock" class="row end" hidden><span role="timer" aria-label="Elapsed time" id="mockTime">00:00</span><button class="outline" id="mockPause">Pause</button></div>
+</div>
+<blockquote id="mockQuote" hidden></blockquote>
+<h3 id="mockQuestion" tabindex="-1"></h3>
+<details id="mockHelp"><summary>What this checks and how to structure your answer</summary>
+<p id="mockChecks"></p><p id="mockHint"></p></details>
+<div class="row"><label for="mockAnswer"><strong>Your answer</strong></label><span id="mockWords" class="end"></span></div>
+<textarea id="mockAnswer" rows="6" autocomplete="off" spellcheck="false" aria-describedby="mockWords"></textarea>
+<div class="row mockActions"><button class="primary" id="mockCheck" disabled>Check my answer</button>
+<button id="mockEdit" class="outline" hidden>Edit answer</button></div>
+<section id="mockFeedback" hidden aria-labelledby="mockFeedbackTitle">
+<h3 id="mockFeedbackTitle" tabindex="-1">Practice feedback</h3>
+<p>These checks look for wording in your answer. They can miss a paraphrase and cannot verify your facts.</p>
+<div id="mockCards"></div>
+<fieldset id="mockConfidence"><legend>How confident did you feel?</legend>
+<div class="row">
+<label><input type="radio" name="mockRating" value="Unsure" autocomplete="off"> Unsure</label>
+<label><input type="radio" name="mockRating" value="Somewhat confident" autocomplete="off"> Somewhat confident</label>
+<label><input type="radio" name="mockRating" value="Confident" autocomplete="off"> Confident</label>
+</div></fieldset>
+<div class="row"><button class="primary end" id="mockNext">Next question →</button></div>
+</section>
+</section>
 <div class="prepMeter"><strong id="prepProgress" role="status"></strong>
 <progress id="prepBar" value="0" max="1" aria-labelledby="prepProgress"></progress>
 <p id="prepSave" role="status"></p></div>

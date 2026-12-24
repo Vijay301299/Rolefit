@@ -163,3 +163,42 @@ export const questions = [
     ],
   },
 ]
+
+// Fixed session prompts. These have no technical skill tags. They must never
+// be used to claim coverage of a missing skill. Edit the text here.
+// The resume prompt is displayed next to an actual line from the draft.
+function prompt(id, group, question, whatThisChecks, hint, followUp) {
+  return {
+    id, group, question, whatThisChecks, hint, level: "fresher", skillTags: [],
+    expectedPoints: Array.from({length: 3}, () => ({point: "TO REVIEW", synonyms: []})),
+    followUps: [followUp],
+  }
+}
+
+export const sessionPrompts = {
+  role: prompt("role-priorities", "Basics",
+    "Which responsibility in this role would you focus on first, and why?",
+    "How you understand the role and choose priorities.",
+    "Pick one responsibility, explain why it matters and describe your first step.",
+    "What would you clarify with your manager?"),
+  approach: prompt("role-checks", "Basics",
+    "How would you check your work before handing a task over to a colleague?",
+    "How you check quality and explain your process.",
+    "Choose a task, describe a check and say what you would do if you found a problem.",
+    "What would you record for the next person?"),
+  resume: prompt("resume-example", "Resume-based",
+    "What example from your own experience or studies best explains this part of your resume?",
+    "Whether you can explain what you personally did.",
+    "Use the quoted line as a starting point. Say what you did and what you learned.",
+    "What would you do differently now?"),
+  behaviour: prompt("behaviour-challenge", "Behavioural",
+    "Tell me about a time you faced a challenge at work or during your studies. What did you do and what happened?",
+    "How you describe a real situation, your responsibility, your actions and the outcome.",
+    "Use Situation, Task, Action and Result. A real example from coursework is fine.",
+    "What did you learn from that experience?"),
+  closing: prompt("closing-questions", "About you",
+    "Do you have questions for us?",
+    "What you want to understand about the team or role.",
+    "Ask about something that matters to you and that the job description leaves open.",
+    "What would help you understand the team’s expectations?"),
+}
