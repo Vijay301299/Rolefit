@@ -1,19 +1,99 @@
+import {skills,softSkills} from './synonyms.js'
 export const heading=/^(?:(?:professional|technical|key|core|work|career|relevant|employment|personal|educational|academic|additional|functional|project|software) )?(?:summary|profile|objective|skills(?: & tools)?|competencies|expertise|experience|history|education|qualifications|projects|certificates|certifications|achievements|languages|interests|details|training|awards|highlights|tools|responsibilities|strengths|declaration)[: ]*$/i
-const stop=new Set(('the a an and or to of in on with by is as for at from be we you your our will can are must should have has this that all who us may about their they it other into such any more well new job title role description apply opportunity equal employer team working work years year skills required preferred ability strong good excellent knowledge understanding experience including related requirements responsibilities qualifications candidate looking join position able minimum plus using across within environment need provide ensure demonstrated proven support both high based seeking include key relevant degree').split(' '))
-const tokens=s=>s.match(/[\p{L}][\p{L}\d+#]*(?:[/.][\p{L}\d]+)*/gu)||[]
-const stem=t=>t.toLowerCase().replace(/(.{4})s$/,'$1')
-export function tailor(res,job,role=""){
-let weights=new Map, labels=new Map
-for(let t of tokens(job)){
-let k=stem(t)
-if(stop.has(t.toLowerCase())||k.length<2||/^https?$/.test(k))continue
-labels.set(k,t);weights.set(k,(weights.get(k)||0)+1+(/^[A-Z]{2}/.test(t)?1:0))
+
+// Keep the original spelling and offsets so explanations and line references
+// use exactly the same matches as the score. Punctuation ends a phrase.
+const words=/[\p{L}\p{N}]+(?:\+\+|#)?|[&/]/gu
+const key=token=>token==='&'?'and':token.toLowerCase()
+const title=/^(?:accountants?|analysts?|managers?|executives?|specialists?|consultants?|associates?|officers?|engineers?|developers?|administrators?|directors?|leads?|interns?|assistants?|trainees?|coordinators?|supervisors?|controllers?|architects?|professionals?|designers?|clerks?|auditors?|technicians?|experts?|operators?|heads?|advisors?)$/i
+const dictionary=new Map()
+const soft=new Set(softSkills.map(row=>row[0]))
+export const isSoft=term=>soft.has(term)
+for(const row of [...skills,...softSkills]){
+ for(const spelling of row){
+  let branch=dictionary
+  for(const part of spelling.match(words)){
+   const word=key(part)
+   if(!branch.has(word))branch.set(word,new Map())
+   branch=branch.get(word)
+  }
+  branch.label=row[0]
+ }
 }
-let known=new Set(tokens(res).map(stem)), ranked=[...weights.keys()].sort((a,b)=>weights.get(b)-weights.get(a))
-const phrases=['accounts payable','accounts receivable','general ledger','sap fico','sap fi','sap co','asset accounting','record to report','month end','cost center','bank reconciliation','financial reporting','s/4hana','power bi','balance sheet','internal controls','cash flow','business process','data migration','fixed assets']
-const normalized=s=>' '+s.toLowerCase().replace(/[-–,;:.()•\s]+/g,' ')+' '
-const relevant=phrases.filter(p=>normalized(job).includes(' '+p+' '))
-let score=s=>relevant.filter(p=>normalized(s).includes(' '+p+' ')).length*5+[...new Set(tokens(s).map(stem))].reduce((n,k)=>n+(weights.get(k)||0),0)
+function scan(text,requested){
+ const tokens=[]
+ // Email and URL fragments are not skill evidence. Mask them without moving offsets.
+ const clean=text.replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+/gi,s=>' '.repeat(s.length))
+ let line=0,last=0
+ for(const m of clean.matchAll(words)){
+  const gap=text.slice(last,m.index)
+  const breaks=(gap.match(/\n/g)||[]).length
+  line+=breaks
+  last=m.index+m[0].length
+  tokens.push({value:key(m[0]),start:m.index,end:last,line,
+   joined:breaks<2&&(/^[\s‐‑–—-]*$/.test(gap)||gap==='.'&&
+     /^(?:g|a|p|tally|react|node)$/.test(tokens.at(-1)?.value))})
+ }
+ const hits=new Map()
+ for(let i=0;i<tokens.length;){
+  let node=dictionary,name,finish,requestedName,requestedEnd
+  // Walk to the longest complete name at this position, then consume it once.
+  for(let j=i;j<tokens.length&&(j===i||tokens[j].joined);j++){
+   node=node.get(tokens[j].value)
+   if(!node)break
+   if(node.label){
+    name=node.label;finish=j
+    if(requested?.has(name)){requestedName=name;requestedEnd=j}
+   }
+  }
+  if(!name){i++;continue}
+  const first=tokens[i],end=tokens[finish],next=tokens[finish+1]
+  i=finish+1
+  // A title such as "Accounting Manager" is not evidence of a skill.
+  if(next?.joined&&next.line===end.line&&title.test(next.value))continue
+  // Consume the entire phrase even if the job only asks for its prefix.
+  // "GL reconciliation" can prove GL. GL alone cannot prove reconciliation.
+  if(requestedName){name=requestedName;finish=requestedEnd}
+  const proofEnd=tokens[finish]
+  const hit=hits.get(name)
+  if(hit){hit.count++;continue}
+  hits.set(name,{wording:text.slice(first.start,proofEnd.end).replace(/\s+/g,' '),
+   line:first.line,last:proofEnd.line,count:1})
+ }
+ return hits
+}
+function sourceLines(job,missing,hits){
+ const lines=job.split('\n'),quotes=new Map()
+ for(const name of missing){
+  const hit=hits.get(name)
+  if(hit)quotes.set(name,{number:hit.line+1,end:hit.last+1,line:lines.slice(hit.line,hit.last+1).join('\n')})
+ }
+ return quotes
+}
+export function evidence(job,missing){return sourceLines(job,missing,scan(job))}
+export function tailor(res,job,role=""){
+const wanted=scan(job),known=scan(res,wanted)
+const matches=[],missing=[],reasons=new Map()
+for(const [name,hit] of wanted){
+ const proof=known.get(name)
+ if(proof){
+  matches.push(name)
+  reasons.set(name,{resume:proof.wording,job:hit.wording})
+ }else missing.push(name)
+}
+const quotes=sourceLines(job,missing,wanted)
+const scores=new Map()
+function score(s){
+ if(!scores.has(s)){
+  let total=0
+  for(const name of scan(s,wanted).keys()){
+   const entry=wanted.get(name)
+   if(entry)total+=entry.count+(/\s/.test(name)?5:0)+(/^[A-Z]{2}/.test(entry.wording)?1:0)
+  }
+  scores.set(s,total)
+ }
+ return scores.get(s)
+}
 let sort=arr=>arr.sort((a,b)=>score(b)-score(a))
 let lines=res.trim().split(/\r?\n/).map(s=>s.trim()),out=[],high=[],skills=[],section='',bullet=/^[•●▪◦‣➢✓\uf0b7]|^[-*–] +/
 for(let i=0;i<lines.length;){
@@ -32,25 +112,13 @@ sort(parts);skills.push(...parts.filter(x=>score(x)&&x.length<35));s=(ix?s.slice
 if(/summary|profile/i.test(section)&&s.length>90)s=sort(s.split(/(?<=[.!?])\s+(?=[A-Z])/)).join(' ')
 out.push(s)
 }
-const matches=ranked.filter(k=>known.has(k)),missing=ranked.filter(k=>!known.has(k))
-for(let phrase of relevant){
-if(labels.has(phrase))continue
-for(let part of phrase.split(' ')){
-for(let terms of [matches,missing]){
-let pos=terms.indexOf(stem(part))
-if(pos>=0)terms.splice(pos,1)
-}
-}
-labels.set(phrase,phrase)
-;(normalized(res).includes(' '+phrase+' ')?matches:missing).unshift(phrase)
-}
 let idx=out.findIndex(x=>heading.test(x))
 let focus=[...new Set(sort(skills))].slice(0,5)
 if(focus.length>=3&&idx>=1&&!/skills|competencies|expertise|tools/i.test(out[idx]))out.splice(idx,0,'Core skills',focus.join(' • '),'')
 let first=job.trim().split('\n')[0].replace(/^(job title|role|position)\s*:\s*/i,'').trim()
 if(role)out.splice(1,0,'Target role: '+role)
 else if(first.length<70&&/\b(consultant|analyst|engineer|designer|manager|developer|specialist|lead|associate|architect|accountant|administrator|intern|executive|coordinator|director|scientist|officer|technician|writer)\b/i.test(first)&&!/[.!?]/.test(first)&&matches.length)out.splice(1,0,'Target role: '+first)
-return {text:out.join('\n'),matches:matches.map(k=>labels.get(k)),missing:missing.map(k=>labels.get(k))}
+return {text:out.join('\n'),matches,missing,reasons,quotes}
 }
 export function summary(text,paragraph){
 let lines=text.split('\n'),i=lines.findIndex(x=>/^(professional |career |personal )?(summary|profile):?$/i.test(x.trim()))
@@ -64,25 +132,3 @@ lines.splice(pos>0?pos:Math.min(lines.length,lines[1]?.startsWith('Target role:'
 return lines.join('\n')
 }
 
-// Use the same token, plural and phrase rules as the match above.
-// Retain original punctuation and line numbering, even for wrapped phrases.
-export function evidence(job,missing){
- const lines=job.split('\n'),first=new Map()
- lines.forEach((line,i)=>{
-  for(const term of tokens(line))if(!first.has(stem(term)))first.set(stem(term),i)
- })
- const quotes=new Map()
- for(const term of missing){
-  let i=first.get(stem(term)),end=i
-  if(term.includes(' ')){
-   const phrase=term.split(' ').join('[-–,;:.()•\\s]+')
-   const hit=new RegExp('(?:^|(?<=[-–,;:.()•\\s]))'+phrase+'(?=$|[-–,;:.()•\\s])','i').exec(job)
-   if(hit){
-    i=job.slice(0,hit.index).split('\n').length-1
-    end=i+hit[0].split('\n').length-1
-   }
-  }
-  if(i!==undefined)quotes.set(term,{number:i+1,end:end+1,line:lines.slice(i,end+1).join('\n')})
- }
- return quotes
-}

@@ -56,6 +56,20 @@
 <article id="result" hidden>
 <div class="row"><button id="editInputs">← Edit inputs</button><button class="end" id="next">New job</button></div>
 <h2 tabindex="-1" id="reviewTitle"><span class="num done">✓</span> 3 · Review your resume</h2>
+<div id="resultTabs" role="tablist" aria-label="Resume results" hidden>
+<button id="scoreTab" role="tab" aria-controls="scorePanel">Score</button>
+<button id="fixTab" role="tab" aria-controls="fixPanel">Fix</button>
+<button id="downloadTab" role="tab" aria-controls="downloadPanel">Download</button>
+</div>
+<div id="scorePanel" role="tabpanel" aria-labelledby="scoreTab" hidden>
+<p id="noJob" hidden>Add a job description under Edit inputs to see your match.</p></div>
+<div id="fixPanel" role="tabpanel" aria-labelledby="fixTab" hidden></div>
+<div id="downloadPanel" role="tabpanel" aria-labelledby="downloadTab" hidden>
+<h3>Download your resume</h3>
+<p>Export your current draft. Use Fix to make more changes.</p>
+<div id="downloadActions"></div>
+<h3>Text preview</h3><pre id="downloadPreview"></pre>
+</div>
 <section id="analysis">
 <div class="row scoreRow"><strong id="meter"></strong><span class="ats">This is not an ATS score</span></div>
 <progress id="bar" aria-label="Keyword coverage"></progress><small id="coverageNote"></small>
@@ -63,7 +77,7 @@
 <div class="priorities"><h3>Do these 3 first</h3><ol id="actions"></ol></div>
 <div class="reviewSections">
 <section id="skillReview"><h3>Job terms</h3>
-<p>These groups are estimates. Each missing term is shown with its first line from the job description.</p>
+<p>Each match shows the wording in your resume. Missing skills appear with their first line from the job description.</p>
 <div id="groups"></div></section>
 <section><h3>Formatting and readability</h3><ul id="readability"></ul><p>These checks use the extracted text. Review the exported layout too.</p></section>
 </div>

@@ -226,3 +226,17 @@ small, label, .trust li, #library, #tool .tools label {font-size:16px}
  .reviewSections{gap:16px}
 }
 @media(max-width:350px){.freeNote{display:none}}
+
+.matchReasons{padding-left:22px;margin:10px 0 16px}
+.matchReasons li{margin-bottom:6px;overflow-wrap:anywhere}
+.matchReasons strong{color:var(--ink)}
+@media screen and (max-width:600px){
+ #resultTabs{display:grid;grid-template-columns:1fr .8fr 1.35fr;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 20px;position:sticky;top:6px;z-index:2}
+ #resultTabs button{min-height:46px;border-radius:10px;padding:0 2px}
+ #resultTabs [aria-selected=true]{background:var(--accent);color:var(--card)}
+ #fixPanel .reviewSections{display:block}
+ #downloadActions .row{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0 24px}
+ #downloadActions button{border:1px solid var(--line);border-radius:10px}
+ #downloadPreview{white-space:pre-wrap;overflow-wrap:anywhere}
+ #result [role=tabpanel] :focus{scroll-margin-top:74px}
+}

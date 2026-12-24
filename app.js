@@ -25,6 +25,7 @@ function show(name=''){
 function forgetDraft(){
  generation++;reportData={matches:[],missing:[]}
  draft.value=$('original').value=$('proposed').value=''
+ $('downloadPreview').textContent=''
  for(const id of ['paper','edits','meter','actions','readability','changes','groups','diffCount','undoNotice','info','status'])$(id).replaceChildren()
  $('bar').value=0
 }
@@ -92,7 +93,7 @@ let targeted=!!jd.value.trim()
 $('analysis').hidden=!targeted
 step('three',3,true)
 let r=targeted?tailor(cv.value,jd.value,$('role').value.trim()):{text:cv.value,matches:[],missing:[]}
-draft.value=r.text;review(r);$('start').hidden=true;$('result').hidden=false
+openResults(targeted);draft.value=r.text;review(r);$('start').hidden=true;$('result').hidden=false
 $('reviewTitle').focus({preventScroll:true});scrollTo(0,0)
 }
 window.back=()=>{ready();generation++;$('start').hidden=false;$('result').hidden=true;error.textContent='';step('three',3,false);scrollTo(0,0)}
@@ -111,16 +112,17 @@ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));
 let generation=0,restore=false
 const title=()=>[$('company').value.trim(),$('role').value.trim()||draft.value.match(/^Target role: (.+)$/m)?.[1]||jd.value.trim().split('\n')[0].slice(0,55)||'General'].filter(Boolean).join(' · ')
 const status=t=>$('status').textContent=t
-function review({matches,missing}){
+function review({matches,missing,reasons=new Map(),quotes=new Map()}){
 generation++
 $('original').value=cv.value
 $('original').hidden=true;$('pair').className='';$('compare').textContent='Compare original'
 reportData={matches,missing}
-report($,jd.value,reportData)
+report($,jd.value,{matches,missing,reasons,quotes})
 status(!modelReady?'Local keyword tailoring active. On-device AI requires a compatible browser and model.':'AI suggestions run on this device. Review the wording before applying.')
 draft.oninput()
 }
 draft.oninput=()=>{
+if(!$('downloadPanel').hidden)$('downloadPreview').textContent=draft.value
 $('info').textContent=words(draft.value)+' · Review all dates, skills and achievements before exporting.'
 $('undoNotice').textContent=''
 recommendations($,draft.value,reportData.missing,reportData.matches,!!jd.value.trim())
@@ -382,3 +384,56 @@ window.addEventListener('storage',event=>{
 })
 window.addEventListener('pageshow',event=>{if(event.persisted)syncStorage()})
 document.addEventListener('input',()=>{clearMessage.textContent=''})
+
+// On phones, reuse the existing controls so tab changes never replace a draft.
+const phone=window.matchMedia('(max-width: 600px)')
+const tabs=Array.from($('resultTabs').querySelectorAll('[role=tab]'))
+const panels=tabs.map(tab=>$(tab.getAttribute('aria-controls')))
+const mobileLayout=[
+ [$('analysis'),$('scorePanel')],[$('skillReview'),$('scorePanel')],
+ [document.querySelector('.priorities'),$('fixPanel')],
+ [document.querySelector('.reviewSections'),$('fixPanel')],
+ [document.querySelector('.diffPanel'),$('fixPanel')],
+ [$('editor'),$('fixPanel')],[$('compare').parentNode,$('fixPanel')],
+ [$('status'),$('fixPanel')],[$('pair'),$('fixPanel')],
+ [$('info'),$('downloadActions')],[$('copy').parentNode,$('downloadActions')]
+].map(([element,panel])=>{
+ const place=document.createComment('desktop position')
+ element.before(place)
+ return {element,panel,place}
+})
+function switchTab(index,focus=false){
+ tabs.forEach((tab,i)=>{
+  tab.setAttribute('aria-selected',String(i===index))
+  tab.tabIndex=i===index?0:-1
+  panels[i].hidden=i!==index
+ })
+ $('downloadPreview').textContent=index===2?draft.value:''
+ if(focus)tabs[index].focus()
+}
+function openResults(targeted){
+ $('noJob').hidden=targeted
+ if(phone.matches)switchTab(targeted?0:1)
+}
+function layoutResults(){
+ $('resultTabs').hidden=!phone.matches
+ for(const {element,panel,place} of mobileLayout){
+  if(phone.matches)panel.append(element)
+  else place.after(element)
+ }
+ if(phone.matches)openResults(!!jd.value.trim())
+ else{
+  panels.forEach(panel=>panel.hidden=true)
+  $('downloadPreview').textContent=''
+ }
+}
+tabs.forEach((tab,index)=>{
+ tab.onclick=()=>switchTab(index)
+ tab.onkeydown=event=>{
+  const n=tabs.length
+  const target={ArrowRight:(index+1)%n,ArrowLeft:(index+n-1)%n,Home:0,End:n-1}[event.key]
+  if(typeof target==='number'){event.preventDefault();switchTab(target,true)}
+ }
+})
+phone.addEventListener('change',layoutResults)
+layoutResults()

@@ -1,30 +1,25 @@
-import {evidence,heading} from './tailor.mjs'
+import {isSoft,heading} from './tailor.mjs'
+import {skills,softSkills} from './synonyms.js'
 
-const labels=new Map(['SAP CO','SAP FI','SAP FICO','GST','TDS','TCS','VAT','SAP','ERP','Excel','Tally','Power BI','SQL','S/4HANA','IFRS','GAAP','MIS','MS','VBA','Python','B.Com','GSTIN','GSTR','FP&A','IT','MBA','CMA','CPA','CA','AI','R','HTML','CSS','JavaScript','Word','PowerPoint','HR'].map(x=>[x.toLowerCase(),x]))
-export function pretty(t){return labels.get(t.toLowerCase())||t[0].toUpperCase()+t.slice(1)}
-const soft=/^(?:communicat\w*|presentations?|presentation|teamwork|team|collaborat\w*|interpersonal|leadership|adaptab\w*|flexibility|empathy|integrity|creativ\w*|initiative|negotiat\w*|analytical|organis\w*|organiz\w*|listen\w*|prioriti\w*|problem|solving|attention|detail|patience|reliable|reliability|punctuality|coordination)$/i
-const hard=/account|financ|audit|budget|costing|forecast|tax|filing|returns?|reporting|ledger|reconcil|invoice|bookkeep|cash flow|balance sheet|payroll|bank|payable|receivable|data|business process|asset|controls|month end|center|record to report|journal|compliance|billing|procurement|inventory|analytics|analysis|valuation|programming|coding|engineering|design|software|database|model[l]?ing|marketing|sales|project management|bookkeeping|pivot|vlookup|tableau|powerpoint|quickbooks|zoho|oracle|java|react|linux|cloud|aws/i
-function group(t){
- if(soft.test(t))return 'Soft skills'
- return labels.has(t.toLowerCase())||hard.test(t)?'Hard skills':'Other job terms'
-}
+// The dictionary supplies display names with the intended capitalisation.
+const labels=new Map([...skills,...softSkills].map(([label])=>[label.toLowerCase(),label]))
+export const pretty=term=>labels.get(term.toLowerCase())||term
+const group=term=>isSoft(term)?'Soft skills':'Hard skills'
 const node=(name,text,cls)=>{
  const el=document.createElement(name)
  el.textContent=text
  if(cls)el.className=cls
  return el
 }
-export function report($,job,{matches,missing}){
+export function report($,job,{matches,missing,reasons,quotes}){
  const total=matches.length+missing.length
  $('skillReview').hidden=!job.trim()
- $('meter').textContent=total?'Matched '+matches.length+' of '+total+' job terms':'No job terms found'
+ $('meter').textContent=total?'Matched '+matches.length+' of '+total+' job terms':'No recognised skills found'
  $('bar').hidden=!total;$('bar').max=total||1;$('bar').value=matches.length
- $('coverageNote').textContent=total?'Based on your original resume. Editing the draft does not change this comparison.':'Paste the responsibilities and skills from the job posting to compare them.'
- const quotes=evidence(job,missing)
+ $('coverageNote').textContent=total?'This counts recognised skills in the job description against your original resume.':'Try adding the requirements from the job post. Only skills in Rolefit’s list count.'
  const wrap=$('groups');wrap.replaceChildren()
- for(const category of ['Hard skills','Soft skills','Other job terms']){
+ for(const category of ['Hard skills','Soft skills']){
   const found=matches.filter(t=>group(t)===category),absent=missing.filter(t=>group(t)===category)
-  if(!found.length&&!absent.length&&category==='Other job terms')continue
   const block=node('div','','skillBlock')
   block.append(node('h4',category))
   if(!found.length&&!absent.length)block.append(node('p','No terms identified in this group.'))
@@ -33,6 +28,15 @@ export function report($,job,{matches,missing}){
    row.append(node('strong','Matched'))
    for(const term of found)row.append(node('span',pretty(term),'chip'))
    block.append(row)
+   const why=node('ul','','matchReasons')
+   for(const term of found){
+    const proof=reasons.get(term)
+    const item=node('li','')
+    const target=proof.job.toLowerCase()===term.toLowerCase()?term:proof.job+' ('+term+')'
+    item.append(node('strong',proof.resume),' in your resume matched ',node('strong',target),'.')
+    why.append(item)
+   }
+   block.append(why)
   }
   if(absent.length){
    block.append(node('strong','Missing from the original'))
