@@ -29,7 +29,13 @@ export const skills = [
   ['Accounts receivable reconciliation', 'AR reconciliation', 'AR reconciliations', 'Accounts receivable reconciliations'],
   ['Bank reconciliation', 'Bank reconciliations', 'Bank reconciliation statement', 'BRS'],
   ['Balance sheet reconciliation', 'Balance sheet reconciliations'],
-  ['Vendor reconciliation', 'Vendor reconciliations', 'Supplier reconciliation'],
+  ['Vendor reconciliation', 'Vendor reconciliations', 'Supplier reconciliation',
+   'Vendor statement reconciliation', 'Reconcile vendor statements', 'Reconciled vendor statements',
+   'Reconciling vendor statements', 'Supplier statement reconciliation'],
+  ['Vendor payments', 'Vendor payment', 'Supplier payments', 'Supplier payment'],
+  ['Payment terms', 'Terms of payment'], ['Contract compliance', 'Contractual compliance'],
+  ['Claim validation', 'Claims validation', 'Validate claims', 'Validated claims'],
+  ['Expense tracking', 'Track expenses', 'Tracked expenses', 'Tracking expenses'],
   ['Account reconciliation', 'Account reconciliations', 'Accounts reconciliation'],
   ['Intercompany reconciliation', 'Intercompany reconciliations'],
   ['Journal entries', 'Journal entry', 'Journal posting', 'Journal postings'],
@@ -37,6 +43,14 @@ export const skills = [
   ['Year end close', 'Year end closing'], ['Fixed assets', 'Fixed asset accounting'],
   ['Asset accounting'], ['Depreciation'], ['Accruals', 'Accrual accounting'],
   ['Payroll', 'Payroll processing'], ['Invoicing', 'Billing'], ['Invoice processing'],
+  // Indian payroll and compliance
+  ['Full and final settlement', 'Full and final settlements', 'F&F settlement', 'F&F settlements',
+   'FnF settlement', 'FnF settlements'],
+  ['Reimbursements', 'Reimbursement', 'Expense reimbursements', 'Expense reimbursement'],
+  ['Statutory compliance', 'Statutory compliances'],
+  ['PF', 'EPF', 'Provident fund', 'Employee provident fund', 'Employees provident fund'],
+  ['ESI', 'ESIC', 'Employee state insurance', 'Employees state insurance'],
+  ['PT', 'Professional tax', 'Profession tax'], ['Form 16', 'Form16'],
   ['Procure to pay', 'P2P', 'Purchase to pay'], ['Order to cash', 'O2C', 'OTC'],
   ['Record to report', 'R2R'], ['Internal controls', 'Internal control'],
   ['Audit', 'Audits', 'Auditing'], ['Internal audit', 'Internal audits'],
@@ -72,7 +86,7 @@ export const skills = [
   ['SAP S/4HANA', 'S/4HANA', 'SAP S4HANA', 'S4HANA'], ['SAP ECC'],
   ['ERP', 'Enterprise resource planning'], ['Oracle'], ['Oracle ERP'], ['Oracle Financials'],
   ['Tally', 'Tally ERP', 'Tally ERP 9', 'Tally.ERP 9', 'Tally Prime', 'TallyPrime'],
-  ['Zoho Books'], ['QuickBooks', 'Quick books'], ['Xero'],
+  ['Zoho'], ['Zoho Books'], ['Zoho Payroll'], ['QuickBooks', 'Quick books'], ['Xero'],
   ['Excel', 'MS Excel', 'Microsoft Excel', 'Microsoft Office Excel', 'Advanced Excel', 'Advanced MS Excel'],
   ['Pivot tables', 'Pivot table', 'PivotTables', 'PivotTable', 'Pivots'],
   ['Pivot charts', 'Pivot chart', 'PivotChart', 'PivotCharts'],
@@ -85,6 +99,7 @@ export const skills = [
   ['Power BI', 'PowerBI', 'Microsoft Power BI', 'MS Power BI'], ['DAX', 'Data analysis expressions'],
   ['Dashboards', 'Dashboard', 'Dashboard development'], ['Data analysis'], ['Data analytics'],
   ['Data visualisation', 'Data visualization'], ['Data migration'], ['Data cleaning'],
+  ['Data discovery'], ['Automation', 'Process automation', 'Workflow automation'],
   ['Google Sheets'], ['MS Office', 'Microsoft Office'], ['PowerPoint', 'MS PowerPoint', 'Microsoft PowerPoint'],
   ['Microsoft Word', 'MS Word'], ['Tableau'], ['SQL', 'Structured query language'],
 
@@ -98,11 +113,25 @@ export const skills = [
 ]
 
 export const softSkills = [
-  ['Communication', 'Communication skills'], ['Written communication'], ['Verbal communication'],
+  ['Communication', 'Communication skills', 'Communicate findings', 'Communicating findings',
+   'Communicated findings', 'Communicate results'], ['Written communication'], ['Verbal communication'],
   ['Teamwork', 'Team work'], ['Collaboration', 'Collaborative skills'], ['Leadership', 'Leadership skills'],
-  ['Attention to detail', 'Detail oriented'], ['Problem solving', 'Problem solving skills'],
+  ['Attention to detail', 'Detail oriented', 'Eye for detail', 'Attention to details'], ['Problem solving', 'Problem solving skills'],
+  ['Prioritisation', 'Prioritization', 'Manage multiple priorities', 'Managing multiple priorities',
+   'Prioritise tasks', 'Prioritize tasks'],
+  ['Curiosity', 'Inquisitive mindset', 'Inquisitive thinking', 'Intellectual curiosity'],
+  ['Ownership', 'Ownership mindset', 'Taking ownership', 'Take ownership'],
   ['Time management'], ['Stakeholder management'], ['People management'], ['Team management'],
-  ['Critical thinking'], ['Analytical skills', 'Analytical thinking'], ['Interpersonal skills'],
+  ['Critical thinking'], ['Analytical skills', 'Analytical thinking', 'Analytical aptitude',
+   'Analytical ability', 'Analytical abilities'], ['Interpersonal skills'],
   ['Negotiation', 'Negotiation skills'], ['Adaptability'], ['Presentation skills'],
   ['Active listening'], ['Decision making'], ['Organisation skills', 'Organizational skills', 'Organisational skills'],
+]
+
+// These refer to people, products or assets, rather than applicant skills.
+// A separate mention of the skill elsewhere in the text can still count.
+export const ignoredPhrases = [
+  'Decision making engine', 'Decision making platform', 'Decision making software',
+  'Decision making system', 'Leadership team', 'Leadership teams', 'Leadership group',
+  'Ownership structure', 'Ownership interest', 'Ownership rights',
 ]

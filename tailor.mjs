@@ -1,4 +1,4 @@
-import {skills,softSkills} from './synonyms.js'
+import {skills,softSkills,ignoredPhrases} from './synonyms.js'
 export const heading=/^(?:(?:professional|technical|key|core|work|career|relevant|employment|personal|educational|academic|additional|functional|project|software) )?(?:summary|profile|objective|skills(?: & tools)?|competencies|expertise|experience|history|education|qualifications|projects|certificates|certifications|achievements|languages|interests|details|training|awards|highlights|tools|responsibilities|strengths|declaration)[: ]*$/i
 
 // Keep the original spelling and offsets so explanations and line references
@@ -9,8 +9,9 @@ const title=/^(?:accountants?|analysts?|managers?|executives?|specialists?|consu
 const dictionary=new Map()
 const soft=new Set(softSkills.map(row=>row[0]))
 export const isSoft=term=>soft.has(term)
-for(const row of [...skills,...softSkills]){
+for(const row of [...skills,...softSkills,[null,...ignoredPhrases]]){
  for(const spelling of row){
+  if(!spelling)continue
   let branch=dictionary
   for(const part of spelling.match(words)){
    const word=key(part)
@@ -41,11 +42,12 @@ function scan(text,requested){
   for(let j=i;j<tokens.length&&(j===i||tokens[j].joined);j++){
    node=node.get(tokens[j].value)
    if(!node)break
-   if(node.label){
+   if(node.label!==undefined){
     name=node.label;finish=j
     if(requested?.has(name)){requestedName=name;requestedEnd=j}
    }
   }
+  if(name===null){i=finish+1;continue}
   if(!name){i++;continue}
   const first=tokens[i],end=tokens[finish],next=tokens[finish+1]
   i=finish+1
