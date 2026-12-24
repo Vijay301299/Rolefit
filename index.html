@@ -55,7 +55,7 @@
 </article></section>
 <article id="result" hidden>
 <div class="row"><button id="editInputs">← Edit inputs</button><button class="end" id="next">New job</button></div>
-<h2 tabindex="-1" id="reviewTitle"><span class="num done">✓</span> 3 · Review your resume</h2>
+<div class="row prepEntry"><h2 tabindex="-1" id="reviewTitle"><span class="num done">✓</span> 3 · Review your resume</h2><button class="outline end" id="prepOpen">4 · Prepare →</button></div>
 <div id="resultTabs" role="tablist" aria-label="Resume results" hidden>
 <button id="scoreTab" role="tab" aria-controls="scorePanel">Score</button>
 <button id="fixTab" role="tab" aria-controls="fixPanel">Fix</button>
@@ -94,6 +94,41 @@
 <div id="changes"></div><div id="undoNotice" role="status"></div></section>
 <h3 id="editor">Your editable draft</h3>
 <div class=row><button id=compare>Compare original</button><button id=refine hidden>AI bullet edits</button><button id=ai hidden>Suggest AI summary</button><button class=end id=save>Save application</button></div><small id=status role=status></small><div id=pair><textarea readonly hidden aria-label="Original resume" id=original></textarea><textarea id=draft aria-label="Editable tailored resume"></textarea></div><p id=info></p><div class=row><button id=copy>Copy text</button><button class=end id=word>Download DOCX</button><button class=primary id=pdf>Print / Save PDF</button></div></article>
+<article id="prepare" hidden aria-labelledby="prepTitle">
+<div class="row"><button id="prepBack">← Back to review</button></div>
+<div class="prepHeader">
+<div><h2 id="prepTitle" tabindex="-1"><span class="num">4</span> Prepare</h2>
+<p>Practise likely questions based on your draft. Your interviewer may ask different questions.</p></div>
+<div class="prepExport"><h3>My prep sheet</h3>
+<div class="row"><button class="outline" id="prepWord">Word</button><button class="outline" id="prepPDF">PDF</button></div>
+<span id="prepMessage" role="status"></span></div>
+</div>
+<div class="prepMeter"><strong id="prepProgress" role="status"></strong>
+<progress id="prepBar" value="0" max="1" aria-labelledby="prepProgress"></progress>
+<p id="prepSave" role="status"></p></div>
+<details class="prepFold"><summary><span>Technical terms <span id="prepTermCount"></span></span></summary>
+<p><strong>I can explain this in one sentence</strong></p>
+<p>Choose Yes or Not yet for each term. Revisit flagged terms before your interview.</p>
+<div id="prepTerms"></div></details>
+<details class="prepFold"><summary>Finance and costing question bank for freshers</summary>
+<div id="prepBank"></div></details>
+<p id="prepEmpty" hidden>No lines to practise yet. Go back to review and add skills, a project or a bullet to your draft.</p>
+<div id="prepLayout">
+<section aria-labelledby="prepListTitle">
+<h3 id="prepListTitle">Your resume lines</h3>
+<p>Each content line counts once. Open a line to practise its questions. Repeated skills share one card.</p>
+<div id="prepLines"></div>
+</section>
+<section id="prepWork" aria-labelledby="prepLineTitle">
+<div class="row"><h3 id="prepLineTitle" tabindex="-1"></h3><strong class="end" id="prepState"></strong></div>
+<p id="prepSource"></p>
+<label id="asProjectLabel"><input type="checkbox" id="asProject"> Add a project walkthrough for this line</label>
+<div id="prepCards"></div>
+<p>Use your own words. Leave anything you can’t verify blank. Mark a line ready when you can explain it. Editing a note reopens the line.</p>
+<div class="row prepMove"><button id="prepPrevious">← Previous</button>
+<button id="prepReady" class="primary">Mark line ready</button><button id="prepNext">Next →</button></div>
+</section></div>
+</article>
 <section id="how" class="block"><h2>How it works</h2><div class="steps"><article><h3>01 · Upload</h3><p>Choose a text-based file, paste your resume or build one from scratch. Check the extracted text before continuing.</p></article><article><h3>02 · Compare</h3><p>Add the job description to see shared and missing terms. Check each missing term in its original job description line.</p></article><article><h3>03 · Export</h3><p>Review each change, undo anything you disagree with and edit your draft. Download a Word file or choose Print / Save PDF for a clean copy.</p></article></div></section>
 <section class="block" id="privacy" aria-labelledby="privacy-title">
 <h2 id="privacy-title">Your data in Rolefit</h2>
@@ -102,7 +137,7 @@
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5z M14 2v6h5M9 12h6M9 16h4"/></svg>
 <h3>What we read</h3><p>The files you choose, text you paste and answers you enter help Rolefit build your resume and compare it with a job.</p></article>
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 3h9v12H3zM3 11h18"/></svg>
-<h3>What we save</h3><p>Remember a resume or save an application to keep a copy in this browser. Anyone using the same browser profile could see it.</p></article>
+<h3>What we save</h3><p>You can save resumes and applications. Prepare saves your notes, ratings and progress in this browser. Anyone using the same browser profile could see these details.</p></article>
 <article id="delete-data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>
 <h3>How to delete it</h3><p>Use the button below and confirm. This also clears your work in this tab. Files you downloaded stay where you saved them.</p>
 <button class="outline" id="clearData" aria-haspopup="dialog">Delete my saved data</button>
@@ -150,7 +185,7 @@
 </main><div id=paper></div>
 <dialog id="confirmClear" aria-labelledby="clearTitle" aria-describedby="clearWarning">
 <h2 id="clearTitle">Delete your Rolefit data?</h2>
-<p id="clearWarning">This permanently removes remembered resumes, saved applications and older Rolefit settings from this browser. It also clears unsaved work in this tab, including builder answers. Downloaded files will stay on your device.</p>
+<p id="clearWarning">This permanently removes remembered resumes, saved applications, interview notes, ratings, progress and older Rolefit settings from this browser. It also clears unsaved work in this tab, including builder answers. Downloaded files will stay on your device.</p>
 <div class="row"><button id="keepData" autofocus>Cancel</button><button class="primary end" id="deleteNow">Delete my data</button></div>
 </dialog>
 <dialog id=tracker><div class=row><h2>Applications</h2><button class=end onclick="tracker.close()">Close</button></div><p>Saved on this browser only. Each entry includes the original, JD and editable draft. Opening one replaces unsaved work.</p><div id=entries></div></dialog>

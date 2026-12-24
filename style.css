@@ -259,3 +259,72 @@ small, label, .trust li, #library, #tool .tools label {font-size:16px}
 #genericItems .genericPrompt strong{color:var(--accent)}
 #genericItems .genericPrompt p{margin-bottom:4px}
 @media(max-width:600px){#genericCheck{padding:14px}#genericItems button{width:100%}}
+
+/* Step 4 · Prepare */
+.prepEntry{margin-bottom:14px}
+#prepare{margin:28px auto;overflow-wrap:anywhere}
+#prepare h2{font:normal 38px/1.2 Georgia,serif;margin:12px 0}
+#prepare h3{font-size:20px}
+#prepare h4{font-size:18px;margin:18px 0 8px}
+#prepare li{margin:6px 0;color:var(--ink)}
+#prepare ol{margin:8px 0 18px;padding-left:24px}
+.prepHeader,#prepLayout,.prepFields,#prepTerms{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.prepHeader{grid-template-columns:minmax(0,1fr) 252px;align-items:center}
+.prepHeader p{max-width:64ch}
+.prepExport,.prepMeter,.prepExample{padding:16px 20px;border-radius:14px;background:var(--soft)}
+.prepExport .row{margin-top:8px;gap:8px}
+.prepExport button{flex:1}
+.prepMeter{background:var(--mint);margin:18px 0 10px}
+#prepBar{display:block;accent-color:var(--green);width:100%;height:14px;margin:6px 0}
+#prepSave{margin:4px 0;color:var(--ink)}
+#prepProgress,#prepState{color:var(--green)}
+#prepare summary{padding:12px 0;gap:14px;justify-content:space-between;text-align:left}
+#prepare summary:after{flex:none}
+.prepFold{border-bottom:1px solid var(--line)}
+#prepTermCount{font-weight:400;color:var(--muted);display:inline-block;margin-left:6px}
+#prepTerms{gap:12px;margin:12px 0}
+.prepTerm,.prepItem{border:1px solid var(--line);border-radius:14px;padding:14px}
+.prepTerm .row{margin-top:10px;gap:8px}
+.prepTerm [aria-pressed=true]{background:var(--accent);color:var(--card)}
+.prepFlag,.prepBadge{display:inline-block;color:var(--muted);padding:2px 9px;border-radius:20px;background:var(--soft);font-size:16px}
+.prepFlag,.prepBadge[data-state="Draft"]{color:var(--orange);background:var(--peach)}
+.prepFlag{margin-left:8px}
+.prepBadge[data-state="Ready"]{background:var(--mint);color:var(--green)}
+.prepExample{margin:10px 0 18px}
+.prepExample strong{color:var(--accent)}
+#prepLayout{grid-template-columns:minmax(250px,1fr) minmax(0,2.2fr);gap:26px;align-items:start;margin-top:24px}
+#prepLines{display:grid;gap:6px;max-height:64vh;overflow:auto;padding:3px}
+#prepLines button{display:grid;grid-template-columns:1fr auto;text-align:left;justify-items:start;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;gap:5px}
+#prepLines button[aria-current=true]{border-color:var(--accent);background:var(--wash)}
+.prepExcerpt{grid-column:1/-1;max-width:100%;font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#prepWork{scroll-margin:16px}
+#prepSource{white-space:pre-wrap;color:var(--ink);margin-bottom:4px}
+#asProjectLabel{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+#asProject{height:20px;width:20px;flex:none}
+#prepare .prepItem{margin-top:12px;padding:0 18px}
+#prepare .prepItem[open]{padding-bottom:20px}
+#prepare .prepItem summary{font-size:18px;color:var(--accent)}
+#prepare .prepItem[open] summary{border-bottom:1px solid var(--line)}
+.prepFields{gap:14px}
+.prepFields label{display:flex;flex-direction:column;align-items:stretch;color:var(--ink);gap:4px}
+.prepFields textarea{margin-top:auto;min-height:104px}
+.prepGuide{color:var(--muted);padding-bottom:5px}
+.prepMove{justify-content:space-between}
+#prepare button:disabled{cursor:default;color:var(--muted);font-weight:400}
+@media(min-width:900px){#prepLayout>section:first-child{position:sticky;top:12px}}
+@media(max-width:899px){
+ .prepHeader,#prepLayout,.prepFields,#prepTerms{grid-template-columns:minmax(0,1fr);gap:12px}
+ #prepLines{max-height:220px}
+ #prepLayout{gap:24px}
+ .prepExport{padding:12px}
+ #prepTermCount{display:block;margin-left:0}
+}
+@media(max-width:600px){
+ #prepare{padding:16px}
+ #prepare .prepItem{padding-inline:12px}
+ #prepare h2{font-size:32px}
+ .prepEntry{gap:0}
+ .prepEntry #reviewTitle{margin-bottom:10px}
+ .prepEntry #prepOpen{width:100%}
+ .prepMove .primary{order:-1;width:100%}
+}

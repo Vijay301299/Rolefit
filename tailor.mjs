@@ -134,3 +134,6 @@ lines.splice(pos>0?pos:Math.min(lines.length,lines[1]?.startsWith('Target role:'
 return lines.join('\n')
 }
 
+
+// Prepare reads the same recognised terms without running or changing tailoring.
+export {scan as resumeTerms}

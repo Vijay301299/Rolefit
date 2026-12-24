@@ -1,3 +1,4 @@
+import {setupPrepare,prepKey} from './prepare.mjs'
 import {setupSpecificity} from './specificity.mjs'
 import {pretty,report,recommendations,showEdits} from './review.mjs'
 import {tailor,heading,summary} from './tailor.mjs'
@@ -5,6 +6,7 @@ import {zipSync,unzipSync,strToU8,strFromU8} from './zip.mjs'
 const $=id=>document.getElementById(id)
 const [cv,jd,zone,file,remember,draft,error]=['cv','jd','zone','file','remember','draft','error'].map($)
 const specificity=setupSpecificity($)
+const prep=setupPrepare($)
 const icons={help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.1',upload:'M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5',file:'M14 2H5v20h14V7l-5-5v6h5M12 18v-7l-3 3m3-3 3 3',clip:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h4',star:'M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4M19 2v6m-3-3h6'}
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+icons[b.dataset.i]+'"/></svg>'))
 let target, readVersion=0, sourceName='', busy=false, reportData={matches:[],missing:[]}
@@ -25,6 +27,7 @@ function show(name=''){
  ready()
 }
 function forgetDraft(){
+ prep.reset()
  specificity.clear()
  generation++;reportData={matches:[],missing:[]}
  draft.value=$('original').value=$('proposed').value=''
@@ -90,6 +93,7 @@ el.ondragleave=()=>el.classList.remove('over')
 el.ondrop=e=>{e.preventDefault();el.ondragleave();read(e.dataTransfer.files[0],el===jd?jd:cv)}
 }
 $('go').onclick=()=>{
+prep.reset()
 if(!cv.value.trim()){error.textContent='Upload, paste or build a resume to continue.';return}
 error.textContent=''
 let targeted=!!jd.value.trim()
@@ -99,7 +103,7 @@ let r=targeted?tailor(cv.value,jd.value,$('role').value.trim()):{text:cv.value,m
 openResults(targeted);draft.value=r.text;review(r);$('start').hidden=true;$('result').hidden=false
 $('reviewTitle').focus({preventScroll:true});scrollTo(0,0)
 }
-window.back=()=>{ready();generation++;$('start').hidden=false;$('result').hidden=true;error.textContent='';step('three',3,false);scrollTo(0,0)}
+window.back=()=>{prep.reset();ready();generation++;$('start').hidden=false;$('result').hidden=true;error.textContent='';step('three',3,false);scrollTo(0,0)}
 $('editInputs').onclick=window.back
 $('next').onclick=()=>{window.back();if(restore){try{let saved=localStorage.getItem('baseResume');if(saved){cv.value=saved;remember.checked=true;show("Remembered resume")}}catch{}restore=false}$('role').value=$('company').value='';jd.value='';jd.oninput();jd.focus()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(draft.value);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy text',1600)}catch{draft.select();status('Select the draft and use your device’s Copy command.')}}
@@ -132,7 +136,7 @@ $('undoNotice').textContent=''
 recommendations($,draft.value,reportData.missing,reportData.matches,!!jd.value.trim())
 showEdits($)
 specificity.render()
-for(const id of ['word','pdf','copy'])$(id).disabled=!draft.value.trim()
+for(const id of ['word','pdf','copy','prepOpen'])$(id).disabled=!draft.value.trim()
 }
 $('compare').onclick=()=>{
 let open=$('original').hidden
@@ -348,7 +352,7 @@ $('links').addEventListener('click',()=>$('menu').setAttribute('aria-expanded','
 ready();sampleReport(0)
 
 // Remove only records created by Rolefit, including the two retired settings.
-const savedKeys=['baseResume',vaultKey,key,'rolefit-daily-v1','rolefit-licence']
+const savedKeys=['baseResume',vaultKey,key,prepKey,'rolefit-daily-v1','rolefit-licence']
 const clearDialog=$('confirmClear'),clearMessage=$('clearMessage')
 $('clearData').onclick=()=>{clearMessage.textContent='';clearDialog.showModal()}
 $('keepData').onclick=()=>clearDialog.close()
@@ -363,7 +367,7 @@ $('deleteNow').onclick=()=>{
   }
   readVersion++;restore=false;remember.checked=false
   entries=[];render();resetBuilder();busy=false
-  if(!$('result').hidden)window.back()
+  if(!$('result').hidden||!$('prepare').hidden)window.back()
   for(const field of document.querySelectorAll('input:not([type="checkbox"]),textarea'))field.value=''
   for(const id of ['copies','vaultMsg','error'])$(id).replaceChildren()
   $('size').selectedIndex=0;$('options').open=false
@@ -373,6 +377,7 @@ $('deleteNow').onclick=()=>{
 }
 // Keep an older tab from silently restoring deleted records when it next saves.
 function syncStorage(name){
+  if(!name||name===prepKey)prep.sync()
   try{
     if(!name||name===key){
       entries=JSON.parse(localStorage.getItem(key)||'[]')
