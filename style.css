@@ -240,3 +240,22 @@ small, label, .trust li, #library, #tool .tools label {font-size:16px}
  #downloadPreview{white-space:pre-wrap;overflow-wrap:anywhere}
  #result [role=tabpanel] :focus{scroll-margin-top:74px}
 }
+
+/* Sounds generic? */
+#genericCheck{margin:24px 0;padding:18px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+#genericCheck h3{font-size:20px}
+#genericCheck p{margin:4px 0 12px}
+#genericCount{color:var(--accent)}
+#genericStatus:not(:empty){margin-top:10px;color:var(--green)}
+#genericItems details{margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+#genericItems details[open]{padding-bottom:14px}
+#genericItems summary{width:100%;min-height:48px;gap:12px;text-align:left;padding:10px 0}
+#genericItems summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#genericItems summary:after{flex:none}
+#genericItems details[open] summary span{white-space:normal;overflow-wrap:anywhere}
+#genericItems label{display:block;min-width:0;color:var(--ink);margin-top:14px;font-weight:600}
+#genericItems select,#genericItems textarea{max-width:100%;display:block;font-weight:400}
+#genericItems .genericPrompt{padding:10px 0;border-top:1px solid var(--line)}
+#genericItems .genericPrompt strong{color:var(--accent)}
+#genericItems .genericPrompt p{margin-bottom:4px}
+@media(max-width:600px){#genericCheck{padding:14px}#genericItems button{width:100%}}

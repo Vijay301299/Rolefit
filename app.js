@@ -1,8 +1,10 @@
+import {setupSpecificity} from './specificity.mjs'
 import {pretty,report,recommendations,showEdits} from './review.mjs'
 import {tailor,heading,summary} from './tailor.mjs'
 import {zipSync,unzipSync,strToU8,strFromU8} from './zip.mjs'
 const $=id=>document.getElementById(id)
 const [cv,jd,zone,file,remember,draft,error]=['cv','jd','zone','file','remember','draft','error'].map($)
+const specificity=setupSpecificity($)
 const icons={help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.1',upload:'M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5',file:'M14 2H5v20h14V7l-5-5v6h5M12 18v-7l-3 3m3-3 3 3',clip:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h4',star:'M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4M19 2v6m-3-3h6'}
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+icons[b.dataset.i]+'"/></svg>'))
 let target, readVersion=0, sourceName='', busy=false, reportData={matches:[],missing:[]}
@@ -23,6 +25,7 @@ function show(name=''){
  ready()
 }
 function forgetDraft(){
+ specificity.clear()
  generation++;reportData={matches:[],missing:[]}
  draft.value=$('original').value=$('proposed').value=''
  $('downloadPreview').textContent=''
@@ -113,6 +116,7 @@ let generation=0,restore=false
 const title=()=>[$('company').value.trim(),$('role').value.trim()||draft.value.match(/^Target role: (.+)$/m)?.[1]||jd.value.trim().split('\n')[0].slice(0,55)||'General'].filter(Boolean).join(' · ')
 const status=t=>$('status').textContent=t
 function review({matches,missing,reasons=new Map(),quotes=new Map()}){
+specificity.clear()
 generation++
 $('original').value=cv.value
 $('original').hidden=true;$('pair').className='';$('compare').textContent='Compare original'
@@ -127,6 +131,7 @@ $('info').textContent=words(draft.value)+' · Review all dates, skills and achie
 $('undoNotice').textContent=''
 recommendations($,draft.value,reportData.missing,reportData.matches,!!jd.value.trim())
 showEdits($)
+specificity.render()
 for(const id of ['word','pdf','copy'])$(id).disabled=!draft.value.trim()
 }
 $('compare').onclick=()=>{
@@ -392,6 +397,7 @@ const panels=tabs.map(tab=>$(tab.getAttribute('aria-controls')))
 const mobileLayout=[
  [$('analysis'),$('scorePanel')],[$('skillReview'),$('scorePanel')],
  [document.querySelector('.priorities'),$('fixPanel')],
+ [$('genericCheck'),$('fixPanel')],
  [document.querySelector('.reviewSections'),$('fixPanel')],
  [document.querySelector('.diffPanel'),$('fixPanel')],
  [$('editor'),$('fixPanel')],[$('compare').parentNode,$('fixPanel')],
