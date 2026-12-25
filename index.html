@@ -109,7 +109,22 @@
 <div id="mockGap" hidden><strong>No practice questions for this skill yet</strong><p id="mockMissing"></p></div>
 <div class="row"><button id="mockStart" class="primary">Start mock interview</button>
 <label id="mockTimerOption"><input type="checkbox" id="mockTimed" autocomplete="off"> Time each answer</label></div>
-<small id="mockInfo">Type one answer at a time. Your answers and self-ratings stay in this tab until you finish or leave the session.</small>
+<label class="saveAttempt"><input type="checkbox" id="mockSave" checked autocomplete="off"> Save completed interviews in this browser</label>
+<small id="mockInfo">Saved sessions include your answers, self-ratings, questions, a resume excerpt, skill names and feedback. Turn saving off on shared devices. Leaving early discards unfinished answers.</small>
+<div id="mockHistory" hidden><label for="mockSaved">Previous interviews in this browser</label>
+<div class="row"><select id="mockSaved"></select><button class="outline" id="mockView">View report</button></div></div>
+<p id="mockStorage" role="status"></p>
+</section>
+<section id="mockReport" aria-labelledby="reportTitle" hidden>
+<div class="row"><button id="reportBack">← Back to Prepare</button><strong id="reportDate" class="end"></strong></div>
+<h2 id="reportTitle" tabindex="-1">Interview report</h2>
+<p class="reportNote"><strong>Practice feedback, not a prediction of your interview result</strong><br>Rolefit checks wording. It cannot judge tone, fluency, confidence or true understanding. Confidence ratings are yours.</p>
+<p id="reportSaved" role="status"></p>
+<div id="reportControls" class="reportColumns">
+<label>Viewing<select id="reportSelect"></select></label>
+<label>Compare with<select id="reportCompare"></select></label>
+</div>
+<div id="reportBody"></div>
 </section>
 <section id="mockSession" hidden aria-labelledby="mockTitle">
 <div class="row"><button id="mockLeave">← Exit interview</button><strong id="mockPosition" class="end"></strong></div>
@@ -128,7 +143,7 @@
 <button id="mockEdit" class="outline" hidden>Edit answer</button></div>
 <section id="mockFeedback" hidden aria-labelledby="mockFeedbackTitle">
 <h3 id="mockFeedbackTitle" tabindex="-1">Practice feedback</h3>
-<p>These checks look for wording in your answer. They can miss a paraphrase and cannot verify your facts.</p>
+<p>Practice feedback, not a prediction of your interview result. These wording checks can miss a paraphrase and cannot verify your facts or judge tone, fluency, confidence or true understanding.</p>
 <div id="mockCards"></div>
 <fieldset id="mockConfidence"><legend>How confident did you feel?</legend>
 <div class="row">
@@ -173,7 +188,7 @@
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5z M14 2v6h5M9 12h6M9 16h4"/></svg>
 <h3>What we read</h3><p>The files you choose, text you paste and answers you enter help Rolefit build your resume and compare it with a job.</p></article>
 <article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 3h9v12H3zM3 11h18"/></svg>
-<h3>What we save</h3><p>You can save resumes and applications. Prepare saves your notes, ratings and progress in this browser. Anyone using the same browser profile could see these details.</p></article>
+<h3>What we save</h3><p>You can save resumes and applications. Prepare saves notes, ratings and progress in this browser. Completed mock interviews, including your answers, are saved here unless you turn saving off. Anyone using the same browser profile could see these details.</p></article>
 <article id="delete-data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>
 <h3>How to delete it</h3><p>Use the button below and confirm. This also clears your work in this tab. Files you downloaded stay where you saved them.</p>
 <button class="outline" id="clearData" aria-haspopup="dialog">Delete my saved data</button>
@@ -221,7 +236,7 @@
 </main><div id=paper></div>
 <dialog id="confirmClear" aria-labelledby="clearTitle" aria-describedby="clearWarning">
 <h2 id="clearTitle">Delete your Rolefit data?</h2>
-<p id="clearWarning">This permanently removes remembered resumes, saved applications, interview notes, ratings, progress and older Rolefit settings from this browser. It also clears unsaved work in this tab, including builder answers. Downloaded files will stay on your device.</p>
+<p id="clearWarning">This permanently removes remembered resumes, saved applications, interview notes, mock interviews and answers, ratings, progress and older Rolefit settings from this browser. It also clears unsaved work in this tab, including builder answers. Downloaded files will stay on your device.</p>
 <div class="row"><button id="keepData" autofocus>Cancel</button><button class="primary end" id="deleteNow">Delete my data</button></div>
 </dialog>
 <dialog id=tracker><div class=row><h2>Applications</h2><button class=end onclick="tracker.close()">Close</button></div><p>Saved on this browser only. Each entry includes the original, JD and editable draft. Opening one replaces unsaved work.</p><div id=entries></div></dialog>

@@ -373,3 +373,43 @@ small, label, .trust li, #library, #tool .tools label {font-size:16px}
  #mockConfidence .row{display:grid;grid-template-columns:minmax(0,1fr)}
  #mockWords{display:block;width:100%}
 }
+
+/* Step 4 · Interview reports and history */
+#prepare.reportActive>:not(#mockReport){display:none!important}
+#mockReport{max-width:1000px;margin:auto}
+#reportTitle{scroll-margin:16px}
+#mockReport .reportNote{border-left:4px solid var(--accent);padding:4px 14px}
+#mockReport .reportNote strong,#mockHistory label{color:var(--ink)}
+#mockHistory{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#mockSaved{flex:1 1 260px;min-width:0;background:var(--card);margin:0}
+#mockHistory .row{margin-top:6px}
+#mockStorage:empty{display:none}
+#prepare .saveAttempt{display:inline-flex;align-items:center;min-height:44px;gap:10px;text-align:left;justify-content:flex-start;color:var(--ink)}
+#prepare .saveAttempt input{width:20px;height:20px;flex:none;margin:0}
+#reportControls label,#reportControls select{min-width:0;max-width:100%}
+#reportControls label{font-weight:bold}
+#reportControls select{font-weight:400}
+#reportBody>section,#reportBody>.reportColumns{margin-top:24px}
+.reportColumns,.skillGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.skillGroups{grid-template-columns:repeat(3,minmax(0,1fr))}
+#reportBody .reportColumns>*,.skillGroups>section,.reportNext{background:var(--soft);padding:18px;border-radius:14px;min-width:0}
+#reportBody .reportColumns{margin-block:12px}
+#reportBody .reportColumns h3,.reportNext h3{color:var(--accent)}
+#reportBody ul{padding-left:20px;margin:10px 0}
+#reportBody .skillGroups h4{margin:0}
+.skillGroups>section:first-child{background:var(--mint);color:var(--green)}
+.skillGroups>section:nth-child(2){background:var(--peach);color:var(--orange)}
+#reportBody .skillGroups p{color:var(--ink)}
+#reportBody .prepFold[open]{padding-bottom:14px}
+#reportBody .prepFold[open]>summary{color:var(--accent)}
+#reportBody .reportAnswer{white-space:pre-wrap;color:var(--ink);border-left:3px solid var(--accent);padding-left:12px}
+#reportBody .reportNext p:last-child{margin:6px 0 0}
+#reportBody .chip{display:inline-block;background:var(--wash);color:var(--accent)}
+@media(max-width:760px){
+ .reportColumns,.skillGroups{grid-template-columns:minmax(0,1fr);gap:10px}
+ #mockReport .end{margin-left:0}
+ #mockReport .row{gap:6px}
+ #mockHistory button,#reportBody button{width:100%}
+ #reportBody .reportColumns>*,.skillGroups>section,.reportNext{padding:14px}
+}
+#reportCompare:disabled{opacity:1;color:var(--muted)}

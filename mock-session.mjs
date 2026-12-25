@@ -1,3 +1,5 @@
+import {sessionPrompts} from './questions.js'
+import {reports} from './mock-report.mjs'
 import {sessionFor,checkAnswer,wordCount} from './interview.mjs'
 
 function node(tag,text){
@@ -52,7 +54,9 @@ export function setupInterview($){
   const container=$('prepare'),panel=$('mockSession'),answer=$('mockAnswer')
   const ratings=Array.from($('mockConfidence').querySelectorAll('input'))
   let plan=null,index=0,elapsed=0,started=0,timer=null
-  // Only this session owns these responses. Closing removes them from memory.
+  let original=null,parent=null
+  const history=reports($,start,()=>focusAt('mockStart'),focusAt)
+  // Only completed sessions can enter history.
   const responses=[]
   function drawTime(){
     const seconds=Math.floor((elapsed+(timer===null?0:performance.now()-started))/1000)
@@ -95,14 +99,16 @@ export function setupInterview($){
   }
   function reset(){
     close()
-    plan=null
+    history.reset()
+    plan=original=parent=null
     $('mockStart').textContent='Start mock interview'
     $('mockTimed').checked=false
     for(const id of ['mockBasis','mockMissing','mockSize'])$(id).textContent=''
   }
   function configure(model,job){
     reset()
-    plan=sessionFor(model.text,job,model.lines)
+    history.refresh()
+    original=plan=sessionFor(model.text,job,model.lines)
     $('mockStart').disabled=!plan
     $('mockGap').hidden=!plan?.missing.length
     $('mockTimerOption').hidden=$('mockInfo').hidden=!plan
@@ -131,7 +137,7 @@ export function setupInterview($){
     $('mockPosition').textContent='Question '+(index+1)+' of '+plan.items.length
     $('mockBar').max=plan.items.length
     $('mockBar').value=index+1
-    $('mockGroup').textContent=index===plan.items.length-1?'Closing':q.group+(q.relevant.length?' · '+q.relevant.join(' · '):'')
+    $('mockGroup').textContent=q.id===sessionPrompts.closing.id?'Closing':q.group+(q.relevant.length?' · '+q.relevant.join(' · '):'')
     $('mockQuote').hidden=!q.quote
     $('mockQuote').textContent=q.quote?'Line '+q.line+' · '+q.quote:''
     $('mockQuestion').textContent=q.question
@@ -147,7 +153,10 @@ export function setupInterview($){
     $('mockQuestion').focus({preventScroll:true})
     panel.scrollIntoView({block:'start'})
   }
-  $('mockStart').onclick=()=>{
+  $('mockStart').onclick=()=>start(original,null)
+  function start(next,source){
+    plan=next
+    parent=source
     if(!plan)return
     container.classList.add('mockActive')
     container.setAttribute('aria-labelledby','mockTitle')
@@ -173,10 +182,15 @@ export function setupInterview($){
     answer.focus()
   }
   function finish(done){
+    const finished=plan,source=parent,answers=responses.slice()
     close()
+    plan=original
+    parent=null
     $('mockSize').textContent=done?'Practice complete':'Interview ended'
     $('mockStart').textContent='Start another interview'
-    focusAt('mockStart')
+    if(done)history.complete(finished,answers,source)
+    else if(source)history.open(source)
+    else focusAt('mockStart')
   }
   $('mockNext').onclick=()=>{
     if(!answer.readOnly)return

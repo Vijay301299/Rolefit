@@ -266,6 +266,7 @@ export function setupPrepare($){
   }
   $('prepOpen').onclick=open
   $('prepBack').onclick=()=>{
+    interview.reset()
     container.hidden=true
     $('result').hidden=false
     $('prepOpen').focus()

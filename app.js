@@ -1,3 +1,4 @@
+import {historyKey} from './practice.mjs'
 import {setupPrepare,prepKey} from './prepare.mjs'
 import {setupSpecificity} from './specificity.mjs'
 import {pretty,report,recommendations,showEdits} from './review.mjs'
@@ -352,7 +353,7 @@ $('links').addEventListener('click',()=>$('menu').setAttribute('aria-expanded','
 ready();sampleReport(0)
 
 // Remove only records created by Rolefit, including the two retired settings.
-const savedKeys=['baseResume',vaultKey,key,prepKey,'rolefit-daily-v1','rolefit-licence']
+const savedKeys=['baseResume',vaultKey,key,prepKey,historyKey,'rolefit-daily-v1','rolefit-licence']
 const clearDialog=$('confirmClear'),clearMessage=$('clearMessage')
 $('clearData').onclick=()=>{clearMessage.textContent='';clearDialog.showModal()}
 $('keepData').onclick=()=>clearDialog.close()
@@ -368,7 +369,7 @@ $('deleteNow').onclick=()=>{
   readVersion++;restore=false;remember.checked=false
   entries=[];render();resetBuilder();busy=false
   if(!$('result').hidden||!$('prepare').hidden)window.back()
-  for(const field of document.querySelectorAll('input:not([type="checkbox"]),textarea'))field.value=''
+  for(const field of document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]),textarea'))field.value=''
   for(const id of ['copies','vaultMsg','error'])$(id).replaceChildren()
   $('size').selectedIndex=0;$('options').open=false
   resetInput()

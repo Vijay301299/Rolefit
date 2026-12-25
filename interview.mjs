@@ -89,7 +89,7 @@ export function sessionFor(draft,job,lines){
     ...q,range:target(q),relevant:matches(q,focus)
   }))
   const missing=[...focus.keys()].filter(t=>!tags.has(t))
-  return {items,jobTerms,hasJob,missing,topics:topics.length}
+  return {items,jobTerms:focus,hasJob,missing,topics:topics.length}
 }
 
 function pointCheck(points,answer){
