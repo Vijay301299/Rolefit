@@ -4,6 +4,30 @@
 // Use one row per skill. Case, extra spaces and hyphens do not matter.
 // Do not add job titles or generic words. Unknown words are ignored.
 export const skills = [
+  // Revenue, lending and financial close. Spellings in one row count once.
+  ['Revenue accruals', 'Revenue accrual', 'Accrued revenue', 'Accruing revenue', 'Accrue revenue'],
+  ['Revenue recognition', 'Recognise revenue', 'Recognize revenue', 'Recognised revenue',
+   'Recognized revenue', 'Recognises revenue', 'Recognizes revenue', 'Recognising revenue', 'Recognizing revenue'],
+  ['Accounting standards', 'Accounting standard'],
+  ['True-ups', 'True-up', 'Trueups', 'Trueup'],
+  ['Billing schedules', 'Billing schedule'],
+  ['Settlement calculations', 'Settlement calculation'],
+  ['Off-book lending', 'Off-book loan', 'Off-book loans', 'Off-book lender', 'Off-book lenders', 'Off-book'],
+  ['Co-lending', 'Colending', 'Co-lender', 'Co-lenders'],
+  ['First loss default guarantee', 'FLDG', 'First loss default guarantees'],
+  ['Insurance billing', 'Insurance billings', 'Insurance invoicing'],
+  ['Insurance recoveries', 'Insurance recovery'],
+  ['Related party transactions', 'Related party transaction', 'RPT', 'RPTs'],
+  ['Intercompany billing', 'Intercompany billings', 'Intercompany invoicing',
+   'Intercompany invoice', 'Intercompany invoices', 'Inter-company billing', 'Inter-company billings'],
+  ['Debit/credit notes', 'Debit / credit note', 'Debit and credit notes', 'Debit and credit note',
+   'Debit notes/credit notes', 'Debit notes and credit notes', 'Credit/debit notes'],
+  ['Month on month', 'MoM', 'Month over month'],
+  ['Quarter on quarter', 'QoQ', 'Quarter over quarter'],
+  ['Budget versus actual', 'Budget vs actual', 'Budget vs actuals', 'Budget versus actuals',
+   'Budget to actual', 'Budget to actuals', 'Actual vs budget', 'Actual versus budget'],
+  ['Audit readiness', 'Audit ready'], ['Audit trails', 'Audit trail'],
+
   // Accounting and finance
   ['General ledger', 'GL', 'G/L', 'G.L.', 'General ledgers'],
   ['Accounts payable', 'AP', 'A/P', 'Account payable', 'Accounts payables'],
@@ -11,26 +35,28 @@ export const skills = [
   ['Profit and loss', 'P&L', 'PnL', 'Profit & loss', 'P/L', 'Profit and loss statement'],
   ['Trial balance', 'TB', 'Trial balances'],
   ['Cost of goods sold', 'COGS'],
-  ['Management information system', 'MIS', 'Management information systems'],
+  ['Management information system', 'MIS', 'Management information systems',
+   'MIS report', 'MIS reports', 'MIS reporting', 'Management information system reporting',
+   'Management information system reports', 'Management information systems reporting'],
   ['Financial planning and analysis', 'FP&A', 'Financial planning & analysis'],
-  ['Financial planning'], ['Financial analysis'], ['Financial reporting'],
+  ['Financial planning'], ['Financial analysis', 'Financial analyses'], ['Financial reporting'],
   ['Financial modelling', 'Financial modeling'], ['Financial statements', 'Financial statement'],
   ['Balance sheet', 'Balance sheets'], ['Income statement', 'Income statements'],
   ['Cash flow', 'Cash flows', 'Cashflow'], ['Cash flow forecasting', 'Cash flow forecasts'],
   ['Cash flow statement', 'Statement of cash flows'], ['Cash management'],
   ['Working capital', 'Working capital management'], ['Capital budgeting'],
-  ['Budgeting', 'Budget preparation', 'Preparing budgets', 'Prepare budgets'],
-  ['Forecasting', 'Prepare forecasts', 'Preparing forecasts'],
+  ['Budgeting', 'Budget preparation', 'Preparing budgets', 'Prepare budgets', 'Budgeted'],
+  ['Forecasting', 'Forecast', 'Forecasts', 'Forecasted', 'Prepare forecasts', 'Preparing forecasts'],
   ['Accounting'], ['Financial accounting'], ['Management accounting'],
   ['Bookkeeping', 'Book keeping'], ['Double entry bookkeeping'],
-  ['Reconciliation', 'Reconciliations', 'Reconcile', 'Reconciling', 'Reconciled'],
+  ['Reconciliation', 'Reconciliations', 'Reconcile', 'Reconciling', 'Reconciled', 'Reconciles'],
   ['General ledger reconciliation', 'GL reconciliation', 'GL reconciliations', 'G/L reconciliation', 'General ledger reconciliations'],
   ['Accounts payable reconciliation', 'AP reconciliation', 'AP reconciliations', 'Accounts payable reconciliations'],
   ['Accounts receivable reconciliation', 'AR reconciliation', 'AR reconciliations', 'Accounts receivable reconciliations'],
   ['Bank reconciliation', 'Bank reconciliations', 'Bank reconciliation statement', 'BRS'],
   ['Balance sheet reconciliation', 'Balance sheet reconciliations'],
   ['Vendor reconciliation', 'Vendor reconciliations', 'Supplier reconciliation',
-   'Vendor statement reconciliation', 'Reconcile vendor statements', 'Reconciled vendor statements',
+   'Vendor statement reconciliation', 'Reconcile vendor statements', 'Reconciles vendor statements', 'Reconciled vendor statements',
    'Reconciling vendor statements', 'Supplier statement reconciliation'],
   ['Vendor payments', 'Vendor payment', 'Supplier payments', 'Supplier payment'],
   ['Payment terms', 'Terms of payment'], ['Contract compliance', 'Contractual compliance'],
@@ -39,9 +65,9 @@ export const skills = [
   ['Account reconciliation', 'Account reconciliations', 'Accounts reconciliation'],
   ['Intercompany reconciliation', 'Intercompany reconciliations'],
   ['Journal entries', 'Journal entry', 'Journal posting', 'Journal postings'],
-  ['Month end close', 'Month end closing', 'Monthly closing', 'Month end'],
+  ['Month-end close', 'Month end closing', 'Monthly closing', 'Monthly close', 'Month end closes'],
   ['Year end close', 'Year end closing'], ['Fixed assets', 'Fixed asset accounting'],
-  ['Asset accounting'], ['Depreciation'], ['Accruals', 'Accrual accounting'],
+  ['Asset accounting'], ['Depreciation'], ['Accruals', 'Accrual', 'Accrual accounting'],
   ['Payroll', 'Payroll processing'], ['Invoicing', 'Billing'], ['Invoice processing'],
   // Indian payroll and compliance
   ['Full and final settlement', 'Full and final settlements', 'F&F settlement', 'F&F settlements',
@@ -53,21 +79,21 @@ export const skills = [
   ['PT', 'Professional tax', 'Profession tax'], ['Form 16', 'Form16'],
   ['Procure to pay', 'P2P', 'Purchase to pay'], ['Order to cash', 'O2C', 'OTC'],
   ['Record to report', 'R2R'], ['Internal controls', 'Internal control'],
-  ['Audit', 'Audits', 'Auditing'], ['Internal audit', 'Internal audits'],
+  ['Audit', 'Audits', 'Auditing', 'Audited'], ['Internal audit', 'Internal audits'],
   ['Statutory audit', 'Statutory audits'], ['Tax audit'], ['Taxation'], ['Income tax'],
   ['GST', 'Goods and services tax'], ['GST returns', 'GST return', 'GST return filing'],
-  ['GST filing'], ['GST reconciliation'], ['GSTR-1', 'GSTR1'], ['GSTR-3B', 'GSTR3B'],
+  ['GST filing'], ['GST reconciliation','GST reconciliations','GSTR reconciliation','GSTR reconciliations'], ['GSTR-1', 'GSTR1'], ['GSTR-3B', 'GSTR3B'],
   ['Input tax credit', 'ITC'], ['TDS', 'Tax deducted at source'],
   ['TCS', 'Tax collected at source'], ['VAT', 'Value added tax'],
   ['Ind AS', 'Indian accounting standards'], ['IFRS', 'International financial reporting standards'],
   ['GAAP', 'Generally accepted accounting principles'], ['SOX', 'Sarbanes Oxley'],
   ['Treasury management'], ['Risk management'], ['Credit analysis'], ['Valuation'],
-  ['Reporting'], ['MIS reporting', 'MIS reports', 'Management information system reporting'], ['Regulatory compliance'],
+  ['Reporting'], ['Regulatory compliance'],
 
   // Costing and manufacturing
   ['Costing'], ['Cost accounting'], ['Cost analysis'], ['Cost control'],
-  ['Cost reduction'], ['Cost allocation'], ['Cost management'], ['Cost reconciliation'],
-  ['Variance analysis', 'Variance analyses'], ['Cost variance analysis'],
+  ['Cost reduction'], ['Cost allocation'], ['Cost management'], ['Cost reconciliation', 'Cost reconciliations'],
+  ['Variance analysis', 'Variance analyses'], ['Cost variance analysis', 'Cost variance analyses'],
   ['Price variance', 'Price variances'], ['Purchase price variance', 'PPV'],
   ['Material variance', 'Material variances'], ['Labour variance', 'Labor variance'],
   ['Standard costing', 'Standard cost accounting'], ['Product costing'], ['Job costing'],
@@ -113,6 +139,8 @@ export const skills = [
 ]
 
 export const softSkills = [
+  ['Cross-functional issue resolution', 'Cross functional problem solving', 'Resolving cross functional issues'],
+  ['Cross-functional collaboration', 'Cross functional work', 'Cross functional teamwork'],
   ['Communication', 'Communication skills', 'Communicate findings', 'Communicating findings',
    'Communicated findings', 'Communicate results'], ['Written communication'], ['Verbal communication'],
   ['Teamwork', 'Team work'], ['Collaboration', 'Collaborative skills'], ['Leadership', 'Leadership skills'],
@@ -128,10 +156,35 @@ export const softSkills = [
   ['Active listening'], ['Decision making'], ['Organisation skills', 'Organizational skills', 'Organisational skills'],
 ]
 
-// These refer to people, products or assets, rather than applicant skills.
-// A separate mention of the skill elsewhere in the text can still count.
-export const ignoredPhrases = [
-  'Decision making engine', 'Decision making platform', 'Decision making software',
-  'Decision making system', 'Leadership team', 'Leadership teams', 'Leadership group',
-  'Ownership structure', 'Ownership interest', 'Ownership rights',
+
+// When two financial terms share a prefix, retain the original wording as evidence.
+// [wording on the page, first term, second term]
+export const sharedPhrases = [
+  ['Revenue accruals and recognition', 'Revenue accruals', 'Revenue recognition'],
+  ['Revenue accrual and recognition', 'Revenue accruals', 'Revenue recognition'],
+  ['Insurance billings and recoveries', 'Insurance billing', 'Insurance recoveries'],
+  ['Insurance billing and recoveries', 'Insurance billing', 'Insurance recoveries'],
+]
+
+// Use the exact display names above. Other non-soft terms default to Hard skills.
+export const tools = [
+  'Management information system', 'SAP', 'SAP CO', 'SAP FI', 'SAP FICO', 'SAP MM', 'SAP SD',
+  'SAP BW', 'SAP S/4HANA', 'SAP ECC', 'ERP', 'Oracle', 'Oracle ERP', 'Oracle Financials',
+  'Tally', 'Zoho', 'Zoho Books', 'Zoho Payroll', 'QuickBooks', 'Xero', 'Excel',
+  'Power Query', 'Power Pivot', 'Power BI', 'MS Office', 'Google Sheets', 'PowerPoint',
+  'Microsoft Word', 'Tableau', 'Git', 'Linux', 'MySQL', 'PostgreSQL', 'AWS', 'Azure',
+  'Salesforce', 'CRM', 'SQL', 'Python', 'VBA',
+]
+export const domains = [
+  'Revenue accruals', 'Revenue recognition', 'Accounting standards', 'True-ups',
+  'Off-book lending', 'Co-lending', 'First loss default guarantee', 'Insurance billing',
+  'Insurance recoveries', 'Related party transactions', 'Intercompany billing',
+  'General ledger', 'Debit/credit notes', 'Month-end close', 'Year end close', 'Audit trails',
+  'Accounts payable', 'Accounts receivable', 'Profit and loss', 'Trial balance',
+  'Cost of goods sold', 'Balance sheet', 'Income statement', 'Cash flow', 'Working capital',
+  'Payment terms', 'Journal entries', 'Fixed assets', 'Accruals', 'Payroll', 'Statutory compliance',
+  'PF', 'ESI', 'PT', 'Form 16', 'Procure to pay', 'Order to cash', 'Record to report',
+  'Internal controls', 'GST', 'GSTR-1', 'GSTR-3B', 'Input tax credit', 'TDS', 'TCS', 'VAT',
+  'Ind AS', 'IFRS', 'GAAP', 'SOX', 'Income tax', 'Taxation', 'Bill of materials',
+  'Work in progress', 'Cost centre', 'Profit centre',
 ]
