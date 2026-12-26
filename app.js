@@ -2,8 +2,9 @@ import {historyKey} from './practice.mjs'
 import {setupPrepare,prepKey} from './prepare.mjs'
 import {setupSpecificity} from './specificity.mjs'
 import {pretty,report,recommendations,showEdits} from './review.mjs'
-import {tailor,heading,summary} from './tailor.mjs'
-import {zipSync,unzipSync,strToU8,strFromU8} from './zip.mjs'
+import {setupDelivery} from './delivery.mjs'
+import {tailor,summary} from './tailor.mjs'
+import {unzipSync,strFromU8} from './zip.mjs'
 const $=id=>document.getElementById(id)
 const [cv,jd,zone,file,remember,draft,error]=['cv','jd','zone','file','remember','draft','error'].map($)
 const specificity=setupSpecificity($)
@@ -11,6 +12,7 @@ const prep=setupPrepare($)
 const icons={help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.1',upload:'M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5',file:'M14 2H5v20h14V7l-5-5v6h5M12 18v-7l-3 3m3-3 3 3',clip:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h4',star:'M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4M19 2v6m-3-3h6'}
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+icons[b.dataset.i]+'"/></svg>'))
 let target, readVersion=0, sourceName='', busy=false, reportData={matches:[],missing:[]}
+const delivery=setupDelivery($,()=>{if(phone.matches)switchTab(1);draft.focus()},()=>target===cv,()=>busy)
 const vaultKey='rolefit-resumes-v1'
 const words=value=>{const n=(value.match(/\S+/g)||[]).length;return n+' word'+(n===1?'':'s')}
 const pasteIcon=$('paste').cloneNode(true)
@@ -37,6 +39,7 @@ function forgetDraft(){
  $('bar').value=0
 }
 function resetInput(){
+ delivery.forget()
  forgetDraft()
  sourceName='';cv.value='';file.value='';zone.hidden=false;cv.hidden=true
  $('paste').replaceChildren(...pasteIcon.cloneNode(true).childNodes)
@@ -104,19 +107,9 @@ let r=targeted?tailor(cv.value,jd.value,$('role').value.trim()):{text:cv.value,m
 openResults(targeted);draft.value=r.text;review(r);$('start').hidden=true;$('result').hidden=false
 $('reviewTitle').focus({preventScroll:true});scrollTo(0,0)
 }
-window.back=()=>{prep.reset();ready();generation++;$('start').hidden=false;$('result').hidden=true;error.textContent='';step('three',3,false);scrollTo(0,0)}
+window.back=()=>{delivery.clear();prep.reset();ready();generation++;$('start').hidden=false;$('result').hidden=true;error.textContent='';step('three',3,false);scrollTo(0,0)}
 $('editInputs').onclick=window.back
 $('next').onclick=()=>{window.back();if(restore){try{let saved=localStorage.getItem('baseResume');if(saved){cv.value=saved;remember.checked=true;show("Remembered resume")}}catch{}restore=false}$('role').value=$('company').value='';jd.value='';jd.oninput();jd.focus()}
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(draft.value);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy text',1600)}catch{draft.select();status('Select the draft and use your device’s Copy command.')}}
-const kind=(s,i)=>i===0?'name':heading.test(s)?'heading':''
-function preparePrint(){$('paper').replaceChildren(...draft.value.split('\n').map((s,i)=>{let d=document.createElement('div');d.textContent=s;d.className=kind(s,i);return d}));$('printSize').textContent='@page{size:'+$('size').value+'}'}
-window.addEventListener('beforeprint',()=>{if($('result').hidden)$('paper').replaceChildren();else preparePrint()})
-$('pdf').onclick=()=>{preparePrint();window.print()}
-$('word').onclick=()=>{
-let body=draft.value.split('\n').map((s,i)=>'<w:p><w:pPr><w:spacing w:after="70"/></w:pPr><w:r><w:rPr>'+(kind(s,i)?'<w:b/>':'')+'<w:sz w:val="'+(!i?36:kind(s,i)?26:22)+'"/></w:rPr><w:t xml:space="preserve">'+s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</w:t></w:r></w:p>').join('')
-let bytes=zipSync({'[Content_Types].xml':strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),'_rels/.rels':strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),'word/document.xml':strToU8('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz '+($('size').value==='A4'?'w:w="11906" w:h="16838"':'w:w="12240" w:h="15840"')+'/></w:sectPr></w:body></w:document>')})
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download=title().replace(/[^a-z0-9_-]+/gi,'-').slice(0,100)+'-Resume.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-}
 let generation=0,restore=false
 const title=()=>[$('company').value.trim(),$('role').value.trim()||draft.value.match(/^Target role: (.+)$/m)?.[1]||jd.value.trim().split('\n')[0].slice(0,55)||'General'].filter(Boolean).join(' · ')
 const status=t=>$('status').textContent=t
@@ -124,6 +117,7 @@ function review({matches,missing,reasons=new Map(),quotes=new Map()}){
 specificity.clear()
 generation++
 $('original').value=cv.value
+delivery.begin(sourceName)
 $('original').hidden=true;$('pair').className='';$('compare').textContent='Compare original'
 reportData={matches,missing}
 report($,jd.value,{matches,missing,reasons,quotes})
@@ -131,13 +125,13 @@ status(!modelReady?'Local keyword tailoring active. On-device AI requires a comp
 draft.oninput()
 }
 draft.oninput=()=>{
-if(!$('downloadPanel').hidden)$('downloadPreview').textContent=draft.value
+delivery.invalidate()
 $('info').textContent=words(draft.value)+' · Review all dates, skills and achievements before exporting.'
 $('undoNotice').textContent=''
 recommendations($,draft.value,reportData.missing,reportData.matches,!!jd.value.trim())
 showEdits($)
 specificity.render()
-for(const id of ['word','pdf','copy','prepOpen'])$(id).disabled=!draft.value.trim()
+for(const id of ['copy','prepOpen'])$(id).disabled=!draft.value.trim()
 }
 $('compare').onclick=()=>{
 let open=$('original').hidden
@@ -408,7 +402,7 @@ const mobileLayout=[
  [document.querySelector('.diffPanel'),$('fixPanel')],
  [$('editor'),$('fixPanel')],[$('compare').parentNode,$('fixPanel')],
  [$('status'),$('fixPanel')],[$('pair'),$('fixPanel')],
- [$('info'),$('downloadActions')],[$('copy').parentNode,$('downloadActions')]
+ [$('info'),$('fixPanel')],[$('editActions'),$('fixPanel')],[$('delivery'),$('downloadActions')]
 ].map(([element,panel])=>{
  const place=document.createComment('desktop position')
  element.before(place)
@@ -420,7 +414,8 @@ function switchTab(index,focus=false){
   tab.tabIndex=i===index?0:-1
   panels[i].hidden=i!==index
  })
- $('downloadPreview').textContent=index===2?draft.value:''
+ if(index===2)delivery.open(true)
+ else delivery.close()
  if(focus)tabs[index].focus()
 }
 function openResults(targeted){
@@ -428,6 +423,8 @@ function openResults(targeted){
  if(phone.matches)switchTab(targeted?0:1)
 }
 function layoutResults(){
+ const showing=!$('delivery').hidden
+ delivery.close()
  $('resultTabs').hidden=!phone.matches
  for(const {element,panel,place} of mobileLayout){
   if(phone.matches)panel.append(element)
@@ -438,7 +435,9 @@ function layoutResults(){
   panels.forEach(panel=>panel.hidden=true)
   $('downloadPreview').textContent=''
  }
+ if(showing){if(phone.matches)switchTab(2);else delivery.open()}
 }
+$('previewOpen').onclick=()=>phone.matches?switchTab(2):delivery.open()
 tabs.forEach((tab,index)=>{
  tab.onclick=()=>switchTab(index)
  tab.onkeydown=event=>{

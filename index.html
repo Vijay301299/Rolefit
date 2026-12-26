@@ -65,10 +65,7 @@
 <p id="noJob" hidden>Add a job description under Edit inputs to see your match.</p></div>
 <div id="fixPanel" role="tabpanel" aria-labelledby="fixTab" hidden></div>
 <div id="downloadPanel" role="tabpanel" aria-labelledby="downloadTab" hidden>
-<h3>Download your resume</h3>
-<p>Export your current draft. Use Fix to make more changes.</p>
 <div id="downloadActions"></div>
-<h3>Text preview</h3><pre id="downloadPreview"></pre>
 </div>
 <section id="analysis">
 <div class="row scoreRow"><strong id="meter"></strong><span class="ats">This is not an ATS score</span></div>
@@ -93,7 +90,46 @@
 <p>Compare the original with the draft below. Undo any change you don’t want to keep. Your original stays untouched.</p>
 <div id="changes"></div><div id="undoNotice" role="status"></div></section>
 <h3 id="editor">Your editable draft</h3>
-<div class=row><button id=compare>Compare original</button><button id=refine hidden>AI bullet edits</button><button id=ai hidden>Suggest AI summary</button><button class=end id=save>Save application</button></div><small id=status role=status></small><div id=pair><textarea readonly hidden aria-label="Original resume" id=original></textarea><textarea id=draft aria-label="Editable tailored resume"></textarea></div><p id=info></p><div class=row><button id=copy>Copy text</button><button class=end id=word>Download DOCX</button><button class=primary id=pdf>Print / Save PDF</button></div></article>
+<div class=row><button id=compare>Compare original</button><button id=refine hidden>AI bullet edits</button><button id=ai hidden>Suggest AI summary</button><button class=end id=save>Save application</button></div><small id=status role=status></small><div id=pair><textarea readonly hidden aria-label="Original resume" id=original></textarea><textarea id=draft aria-label="Editable tailored resume"></textarea></div><p id=info></p>
+<div class="row" id="editActions"><button id="copy">Copy as plain text</button><button class="primary end" id="previewOpen">Preview &amp; download →</button></div>
+<section id="delivery" aria-labelledby="deliveryTitle" hidden>
+<div class="row exportTop"><button id="backToDraft">← Back to edit</button><span id="pageCount" class="end"></span></div>
+<h2 id="deliveryTitle" tabindex="-1">Preview &amp; download</h2>
+<div class="versionPick" role="group" aria-label="Resume version">
+<button id="tailoredVersion" aria-pressed="true">Tailored resume</button>
+<button id="originalVersion" aria-pressed="false">Original resume</button>
+</div>
+<div class="deliveryGrid">
+<div id="pageView">
+<div class="row pageTools"><button id="prevPage" aria-label="Previous page">←</button><strong id="currentPage" aria-live="polite"></strong><button id="nextPage" aria-label="Next page">→</button>
+<button id="zoomPage" class="end" aria-pressed="false">Zoom in</button></div>
+<div id="pageViewport" tabindex="0" aria-label="Resume print preview"><div id="pageSpace"><div id="pageImage"></div></div></div>
+<p id="pageHint">The preview shows the PDF layout. Word may wrap lines differently depending on your fonts.</p>
+</div>
+<div id="deliveryOptions">
+<section class="finalBox" aria-labelledby="finalTitle">
+<h3 id="finalTitle">Final check</h3><ul id="finalChecks"></ul>
+<details id="reviewEdits" hidden><summary>Review changes</summary><div id="checkChanges"></div>
+<label><input type="checkbox" id="approveEdits" autocomplete="off"> I’ve reviewed these changes</label></details>
+<p id="checkNotice" role="status"></p>
+</section>
+<div class="fileOptions">
+<label for="exportName">File name</label>
+<input id="exportName" type="text" maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="savedAs">
+<small id="savedAs"></small>
+<div class="fileButtons">
+<button class="outline" id="word">Download Word</button>
+<button class="primary" id="pdf">Download PDF</button>
+</div>
+<button class="outline" id="rawFile" hidden>Download original file</button>
+<button class="outline" id="inputText" hidden>Download text before tailoring (.txt)</button>
+<p id="originalNote" hidden></p>
+<div class="fileLinks"><button id="copyFinal">Copy as plain text</button><button id="printResume">Print</button></div>
+<p id="exportMessage" role="status"></p>
+<details id="plainVersion"><summary>Plain text preview</summary><pre id="downloadPreview"></pre></details>
+</div>
+</div>
+</div></section></article>
 <article id="prepare" hidden aria-labelledby="prepTitle">
 <div class="row"><button id="prepBack">← Back to review</button></div>
 <div class="prepHeader">
