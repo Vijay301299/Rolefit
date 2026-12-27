@@ -29,9 +29,15 @@
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H4v16h16v-8M10 14l1-4 8-8 3 3-8 8z"/></svg>You review every change</li>
 </ul></div>
 <article id="tool">
+<ol id="resumeSteps" aria-label="Resume progress">
+<li><span class="num" id="one">1</span>Resume</li>
+<li><span class="num" id="two">2</span>Job description</li>
+<li><span class="num" id="three">3</span>Review</li>
+<li><span class="num" id="four">4</span>Preview</li>
+</ol>
 <div class="inputPair">
 <section class="resumeSide">
-<div class="row"><h2><span id="one" class="num">1</span> Resume</h2><button class="end" id="builder">＋ Build from scratch</button></div>
+<div class="row"><h2>Resume</h2><button class="end" id="builder">＋ Build from scratch</button></div>
 <button id="zone"><span data-i="upload"></span><strong class="desktop">Drop your resume here</strong><strong class="mobile">Tap to upload your resume</strong><span class="outline">Browse files</span><small>PDF, DOCX or TXT · Up to 10 MB</small></button>
 <div id="resumeFile" hidden><strong id="filename"></strong><small id="resumeCount"></small>
 <div class="row"><button id="previewResume" class="outline" aria-controls="cv" aria-expanded="false">Preview</button><button id="removeResume">Remove</button></div></div>
@@ -43,19 +49,19 @@
 <label id="rememberLabel" hidden><input id="remember" type="checkbox"> Remember on this device</label>
 </section>
 <section class="jobSide">
-<div class="row"><h2><span id="two" class="num">2</span> Job description</h2><button class="end" id="attach" data-i="file">Upload file</button></div>
+<div class="row"><h2>Job description</h2><button class="end" id="attach" data-i="file">Upload file</button></div>
 <div class="box"><textarea id="jd" aria-label="Job description" placeholder="Paste the job description here, including the skills and responsibilities…"></textarea><small id="count">0 words</small></div>
 <p class="jobHelp">Leave this blank to make a general resume.</p>
 <details id="options" hidden><summary>Application details &amp; export settings</summary><div class="inputs"><label>Target role<input id="role" placeholder="Auto-detect"></label><label>Company<input id="company" placeholder="Optional"></label><label>Paper size<select id="size"><option>A4</option><option>Letter</option></select></label></div></details>
 </section></div>
 <p role="alert" id="error"></p>
-<div class="reviewBar"><h2><span class="num" id="three">3</span> Review</h2>
+<div class="reviewBar">
 <button class="text-link" id="sampleFill">Try with a sample resume</button>
 <div class="goGroup"><small id="hintGo">Add your resume to continue</small><button id="go" disabled class="primary" data-i="star">Tailor my resume</button></div></div>
 </article></section>
 <article id="result" hidden>
 <div class="row"><button id="editInputs">← Edit inputs</button><button class="end" id="next">New job</button></div>
-<div class="row prepEntry"><h2 tabindex="-1" id="reviewTitle"><span class="num done">✓</span> 3 · Review your resume</h2><button class="outline end" id="prepOpen">4 · Prepare →</button></div>
+<div class="row prepEntry"><h2 tabindex="-1" id="reviewTitle">Review your resume</h2><button class="outline end" id="prepOpen">Prepare for interview</button></div>
 <div id="resultTabs" role="tablist" aria-label="Resume results" hidden>
 <button id="scoreTab" role="tab" aria-controls="scorePanel">Score</button>
 <button id="fixTab" role="tab" aria-controls="fixPanel">Fix</button>
@@ -86,33 +92,33 @@
 <div id="groups"></div></section>
 <section><h3>Formatting and readability</h3><ul id="readability"></ul><p>These checks use the extracted text. Review the exported layout too.</p></section>
 </div>
-<section class="diffPanel" aria-labelledby="diffTitle"><div class="row"><h3 id="diffTitle" tabindex="-1">What changed</h3><span class="end" id="diffCount"></span></div>
+<section class="diffPanel" aria-labelledby="diffTitle"><div class="row"><h3 id="diffTitle" tabindex="-1">What changed</h3><span class="end" id="diffCount"></span><button class="outline" id="undoAll" hidden>Undo all</button><button class="outline" id="restoreEdits" hidden>Restore edits</button></div>
 <p>Compare the original with the draft below. Undo any change you don’t want to keep. Your original stays untouched.</p>
 <div id="changes"></div><div id="undoNotice" role="status"></div></section>
 <h3 id="editor">Your editable draft</h3>
 <div class=row><button id=compare>Compare original</button><button id=refine hidden>AI bullet edits</button><button id=ai hidden>Suggest AI summary</button><button class=end id=save>Save application</button></div><small id=status role=status></small><div id=pair><textarea readonly hidden aria-label="Original resume" id=original></textarea><textarea id=draft aria-label="Editable tailored resume"></textarea></div><p id=info></p>
-<div class="row" id="editActions"><button id="copy">Copy as plain text</button><button class="primary end" id="previewOpen">Preview &amp; download →</button></div>
+<div class="row" id="editActions"><button id="copy">Copy as plain text</button><button class="primary end" id="previewOpen">Continue to preview</button></div>
 <section id="delivery" aria-labelledby="deliveryTitle" hidden>
 <div class="row exportTop"><button id="backToDraft">← Back to edit</button><span id="pageCount" class="end"></span></div>
-<h2 id="deliveryTitle" tabindex="-1">Preview &amp; download</h2>
+<div class="previewHeading"><h2 id="deliveryTitle" tabindex="-1">Preview</h2>
 <div class="versionPick" role="group" aria-label="Resume version">
-<button id="tailoredVersion" aria-pressed="true">Tailored resume</button>
-<button id="originalVersion" aria-pressed="false">Original resume</button>
-</div>
+<button id="tailoredVersion" aria-pressed="true">Tailored</button>
+<button id="originalVersion" aria-pressed="false">Original</button>
+</div></div>
+<section class="finalBox" aria-labelledby="finalTitle">
+<div class="checkHead"><h3 id="finalTitle">Final check</h3><p id="checkNotice" role="status"></p></div><ul id="finalChecks"></ul>
+<details id="reviewEdits" hidden><summary>Review changes</summary><div id="checkChanges"></div>
+<label><input type="checkbox" id="approveEdits" autocomplete="off"> I’ve reviewed these changes</label></details>
+</section>
 <div class="deliveryGrid">
 <div id="pageView">
 <div class="row pageTools"><button id="prevPage" aria-label="Previous page">←</button><strong id="currentPage" aria-live="polite"></strong><button id="nextPage" aria-label="Next page">→</button>
 <button id="zoomPage" class="end" aria-pressed="false">Zoom in</button></div>
-<div id="pageViewport" tabindex="0" aria-label="Resume print preview"><div id="pageSpace"><div id="pageImage"></div></div></div>
+<div id="pageViewport" tabindex="0" aria-label="Resume print preview"><div id="pageImage"></div></div>
+<p class="pinchHelp">Pinch the page to zoom in or out.</p>
 <p id="pageHint">The preview shows the PDF layout. Word may wrap lines differently depending on your fonts.</p>
 </div>
 <div id="deliveryOptions">
-<section class="finalBox" aria-labelledby="finalTitle">
-<h3 id="finalTitle">Final check</h3><ul id="finalChecks"></ul>
-<details id="reviewEdits" hidden><summary>Review changes</summary><div id="checkChanges"></div>
-<label><input type="checkbox" id="approveEdits" autocomplete="off"> I’ve reviewed these changes</label></details>
-<p id="checkNotice" role="status"></p>
-</section>
 <div class="fileOptions">
 <label for="exportName">File name</label>
 <input id="exportName" type="text" maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="savedAs">
@@ -125,6 +131,7 @@
 <button class="outline" id="inputText" hidden>Download text before tailoring (.txt)</button>
 <p id="originalNote" hidden></p>
 <div class="fileLinks"><button id="copyFinal">Copy as plain text</button><button id="printResume">Print</button></div>
+<p class="layoutNote">Open the file after downloading to check the layout.</p>
 <p id="exportMessage" role="status"></p>
 <details id="plainVersion"><summary>Plain text preview</summary><pre id="downloadPreview"></pre></details>
 </div>
@@ -133,7 +140,7 @@
 <article id="prepare" hidden aria-labelledby="prepTitle">
 <div class="row"><button id="prepBack">← Back to review</button></div>
 <div class="prepHeader">
-<div><h2 id="prepTitle" tabindex="-1"><span class="num">4</span> Prepare</h2>
+<div><h2 id="prepTitle" tabindex="-1">Prepare for interview</h2>
 <p>Practise likely questions based on your draft. Your interviewer may ask different questions.</p></div>
 <div class="prepExport"><h3>My prep sheet</h3>
 <div class="row"><button class="outline" id="prepWord">Word</button><button class="outline" id="prepPDF">PDF</button></div>
@@ -216,7 +223,7 @@
 <button id="prepReady" class="primary">Mark line ready</button><button id="prepNext">Next →</button></div>
 </section></div>
 </article>
-<section id="how" class="block"><h2>How it works</h2><div class="steps"><article><h3>01 · Upload</h3><p>Choose a text-based file, paste your resume or build one from scratch. Check the extracted text before continuing.</p></article><article><h3>02 · Compare</h3><p>Add the job description to see shared and missing terms. Check each missing term in its original job description line.</p></article><article><h3>03 · Export</h3><p>Review each change, undo anything you disagree with and edit your draft. Download a Word file or choose Print / Save PDF for a clean copy.</p></article></div></section>
+<section id="how" class="block"><h2>How it works</h2><div class="steps"><article><h3>01 · Upload</h3><p>Choose a text-based file, paste your resume or build one from scratch. Check the extracted text before continuing.</p></article><article><h3>02 · Compare</h3><p>Add the job description to see shared and missing terms. Check each missing term in its original job description line.</p></article><article><h3>03 · Review</h3><p>Check the suggested changes. Undo any you disagree with and edit your draft.</p></article><article><h3>04 · Preview</h3><p>Compare both versions, read the final checks and download your resume as Word or PDF.</p></article></div></section>
 <section class="block" id="privacy" aria-labelledby="privacy-title">
 <h2 id="privacy-title">Your data in Rolefit</h2>
 <p class="intro">Rolefit processes your resume and job description in this browser. It sends neither to a server.</p>

@@ -1,6 +1,6 @@
 // Print-only interpretation of the text. No editing, matching or persistence here.
 import {heading,resumeTerms} from './tailor.mjs'
-import {changes} from './review.mjs'
+import {changes,pretty} from './review.mjs'
 import {unzlibSync} from './zip.mjs'
 import {regular,bold} from './resume-fonts.mjs'
 
@@ -93,7 +93,7 @@ export function finalChecks(text,original,layout,reviewed){
   const digits=token.replace(/\D/g,'')
   return digits.length>=9&&digits.length<=15&&!/^\d{4}\s*-\s*\d{4}/.test(token)
  }))
- add('Contact details',!email&&!phone?'No email or phone number found.':!email?'No email address found.':!phone?'No phone number found.':'','Email and phone number found.')
+ add('Contact details',!email&&!phone?'Add an email address and phone number near your name.':!email?'Add an email address near your name.':!phone?'Add a phone number near your name.':'','Email and phone number found.')
  const seen=new Set(),empty=[],duplicates=new Set()
  layout.rows.forEach(({key,text},i)=>{
   const inline=!key&&text.match(/^([^:]{2,42}):\s*\S/)
@@ -104,8 +104,8 @@ export function finalChecks(text,original,layout,reviewed){
   if(seen.has(id))duplicates.add(label)
   seen.add(id)
  })
- add('Empty sections',empty.length?'Check '+empty.join(', ')+'.':'','No empty headings found.')
- add('Duplicate sections',duplicates.size?'Check repeated sections — '+[...duplicates].join(', ')+'.':'','No repeated headings found.')
+ add('Empty sections',empty.length?'Add details under '+empty.join(', ')+' or remove the empty heading.':'','No empty headings found.')
+ add('Duplicate sections',duplicates.size?'Combine duplicate content under one heading for '+[...duplicates].join(', ')+'.':'','No repeated headings found.')
  const formats=new Map()
  for(const [date] of text.matchAll(datePattern)){
   const month=date.match(/^[a-z]+/i)?.[0]
@@ -114,14 +114,19 @@ export function finalChecks(text,original,layout,reviewed){
   if(!formats.has(format))formats.set(format,date)
  }
  if(formats.has('May')&&(formats.has('full month')||formats.has('short month')))formats.delete('May')
- add('Date formats',formats.size>1?'Use a consistent style for dates such as '+[...formats.values()].join(' and ')+'.':'','No mixed month and year formats detected.')
+ add('Date formats',formats.size>1?'Use one date style throughout. Check '+[...formats.values()].join(' and ')+'.':'','No mixed month and year formats detected.')
  const n=layout.pages.length
- add('Length',n>2?n+' pages. Consider shortening the resume.':'',n+' page'+(n===1?'':'s')+' on '+layout.size+'.')
+ add('Length',n>2?n+' pages. Shorten less relevant points to fit two pages.':'',n+' page'+(n===1?'':'s')+' on '+layout.size+'.')
  const edits=changes(original,text)
- const old=resumeTerms(original)
- const added=[...resumeTerms(text).keys()].filter(t=>!old.has(t))
- const detail=added.length?' Newly detected terms — '+added.join(', ')+'.':''
- add('Review changes',edits.length&&!reviewed?'Check the changes before sending.'+detail:'',edits.length?'Reviewed for this draft.'+detail:'No changes to review.')
+ const old=resumeTerms(original),latest=resumeTerms(text)
+ const added=[...latest.keys()].filter(t=>!old.has(t))
+ const removed=[...old.keys()].filter(t=>!latest.has(t))
+ const notes=[]
+ if(added.length)notes.push('New terms include '+added.map(pretty).join(', ')+'.')
+ if(removed.length)notes.push('Terms no longer found include '+removed.map(pretty).join(', ')+'.')
+ if(edits.some(edit=>edit.label==='Skills reordered'))notes.push('Skills were reordered.')
+ notes.push('Open Review changes to verify the edits or go back to correct them.')
+ add('Skills and edits',edits.length&&!reviewed?notes.join(' '):'',edits.length?'Reviewed for this draft.':'No changes to review.')
  return {checks,edits,added}
 }
 

@@ -7,6 +7,7 @@ const el=(tag,text='')=>{
  node.textContent=text
  return node
 }
+const downloadUrls=new Set()
 function download(blob,name){
  const link=el('a')
  link.href=URL.createObjectURL(blob)
@@ -14,7 +15,9 @@ function download(blob,name){
  document.body.append(link)
  link.click()
  link.remove()
- setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ const url=link.href
+ downloadUrls.add(url)
+ setTimeout(()=>{if(downloadUrls.delete(url))URL.revokeObjectURL(url)},30000)
 }
 let loaded
 function localFonts(){
@@ -42,10 +45,10 @@ function drawPage(layout,index){
  return svg
 }
 
-export function setupDelivery($,back,choosingResume,busy){
+export function setupDelivery($,back,choosingResume,busy,progress){
  const original=$('original'),draft=$('draft'),panel=$('delivery')
  const name=$('exportName'),notice=$('exportMessage'),review=$('approveEdits')
- let source=null,sourceText="",pending=null,raw=null,current=null,page=0,zoom=false,isOriginal=false
+ let source=null,sourceText="",pending=null,raw=null,current=null,page=0,zoom=1,isOriginal=false,pinch=null
  let names=['',''],checked=null,defaultBase=''
  const active=()=>isOriginal?original.value:draft.value
  const base=()=>safeName(name.value)||defaultBase+(isOriginal?'_Original':'')
@@ -68,6 +71,8 @@ export function setupDelivery($,back,choosingResume,busy){
  function close(){
   panel.hidden=true
   $('result').classList.remove('exportMode')
+  progress(false)
+  pinch=null
   current=null
   $('paper').replaceChildren()
   $('downloadPreview').textContent=''
@@ -76,11 +81,22 @@ export function setupDelivery($,back,choosingResume,busy){
  function clear(){
   close()
   names=['',''];name.value=defaultBase='';checked=null;raw=null
-  isOriginal=review.checked=zoom=false
+  isOriginal=review.checked=false
+  zoom=1
+  $('pageImage').style.removeProperty('width')
+  $('pageViewport').scrollTop=$('pageViewport').scrollLeft=0
+  $('reviewEdits').hidden=true
+  $('rawFile').hidden=$('inputText').hidden=$('originalNote').hidden=true
   $('plainVersion').open=$('reviewEdits').open=false
-  for(const id of ['savedAs','exportMessage','checkNotice','originalNote','rawFile'])$(id).textContent=''
+  for(const id of ['savedAs','exportMessage','checkNotice','originalNote','rawFile','pageCount','currentPage','pageHint'])$(id).textContent=''
  }
- function forget(){source=pending=null;sourceText='';clear()}
+ function forget(){
+  source=pending=null
+  sourceText=''
+  for(const url of downloadUrls)URL.revokeObjectURL(url)
+  downloadUrls.clear()
+  clear()
+ }
  function begin(sourceName){
   clear()
   if(source?.name!==sourceName){source=null;sourceText=''}
@@ -106,15 +122,45 @@ export function setupDelivery($,back,choosingResume,busy){
   $('currentPage').textContent='Page '+(page+1)+' of '+count
   $('prevPage').disabled=page===0
   $('nextPage').disabled=page===count-1
-  $('zoomPage').textContent=zoom?'Fit page':'Zoom in'
-  $('zoomPage').setAttribute('aria-pressed',String(zoom))
-  $('pageImage').classList.toggle('enlarged',zoom)
+  setZoom(zoom)
   $('pageImage').replaceChildren(drawPage(current,page))
   $('pageViewport').scrollTop=$('pageViewport').scrollLeft=0
  }
  $('prevPage').onclick=()=>{if(page>0){page--;draw()}}
  $('nextPage').onclick=()=>{if(page+1<current.pages.length){page++;draw()}}
- $('zoomPage').onclick=()=>{zoom=!zoom;draw()}
+ const viewport=$('pageViewport'),image=$('pageImage')
+ function setZoom(value){
+  zoom=Math.max(1,Math.min(value,5))
+  image.style.width=zoom*100+'%'
+  $('zoomPage').textContent=zoom>1?'Fit page':'Zoom in'
+  $('zoomPage').setAttribute('aria-pressed',String(zoom>1))
+ }
+ $('zoomPage').onclick=()=>{
+  setZoom(zoom>1?1:viewport.clientWidth<550?3:1.6)
+  viewport.scrollTop=viewport.scrollLeft=0
+ }
+ // Keep the point between the two fingers in place while resizing the paper.
+ // Single-finger movement scrolls normally. Outside the page, browser zoom is unchanged.
+ function gesture([a,b]){
+  return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
+   distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+ }
+ viewport.addEventListener('touchstart',event=>{
+  if(event.touches.length!==2||!current){pinch=null;return}
+  if(event.cancelable)event.preventDefault()
+  const g=gesture(event.touches),rect=image.getBoundingClientRect()
+  pinch={zoom,distance:Math.max(1,g.distance),x:(g.x-rect.left)/rect.width,y:(g.y-rect.top)/rect.height}
+ },{passive:false})
+ viewport.addEventListener('touchmove',event=>{
+  if(!pinch||event.touches.length!==2)return
+  if(event.cancelable)event.preventDefault()
+  const g=gesture(event.touches)
+  setZoom(pinch.zoom*g.distance/pinch.distance)
+  const rect=image.getBoundingClientRect()
+  viewport.scrollLeft+=rect.left+pinch.x*rect.width-g.x
+  viewport.scrollTop+=rect.top+pinch.y*rect.height-g.y
+ },{passive:false})
+ for(const event of ['touchend','touchcancel'])viewport.addEventListener(event,()=>{pinch=null})
  function check(){
   const {checks,edits}=finalChecks(active(),original.value,current,checked===draft.value)
   $('finalChecks').replaceChildren(...checks.map(({title,message,warning})=>{
@@ -144,6 +190,7 @@ export function setupDelivery($,back,choosingResume,busy){
  }
  review.onchange=()=>{checked=review.checked?draft.value:null;check()}
  function render(){
+  progress(true)
   const text=active()
   page=0
   notice.textContent=''
@@ -180,7 +227,7 @@ export function setupDelivery($,back,choosingResume,busy){
   localFonts().catch(()=>{notice.textContent='Preview fonts could not load. Check the downloaded file.'})
   render()
   $('deliveryTitle').focus({preventScroll:true})
-  panel.scrollIntoView({block:'start'})
+  $('resumeSteps').scrollIntoView({block:'start'})
  }
  $('backToDraft').onclick=()=>{close();isOriginal=false;back()}
  function printPages(){
@@ -196,6 +243,7 @@ export function setupDelivery($,back,choosingResume,busy){
   document.title=base()
   printPages()
   window.print()
+  if(current)progress(true,true)
  }
  window.addEventListener('beforeprint',printPages)
  window.addEventListener('afterprint',()=>{
@@ -209,25 +257,34 @@ export function setupDelivery($,back,choosingResume,busy){
    if(format==='pdf'&&current.missing.size){print();return}
    const blob=format==='pdf'?pdfFile(current):wordFile(current)
    download(blob,base()+'.'+format)
+   progress(true,true)
    notice.textContent='Download requested for '+base()+'.'+format+'.'
   }catch{notice.textContent='Could not create that file. Try the other format or use Print.'}
  }
  $('word').onclick=()=>save('docx')
  $('pdf').onclick=()=>save('pdf')
  $('inputText').onclick=()=>{
-  if(isOriginal)download(new Blob([original.value],{type:'text/plain;charset=utf-8'}),base()+'.txt')
+  if(!isOriginal)return
+  download(new Blob([original.value],{type:'text/plain;charset=utf-8'}),base()+'.txt')
+  progress(true,true)
  }
  $('rawFile').onclick=()=>{
   if(!isOriginal)return
   if(!raw)return $('inputText').onclick()
   const ext=raw.name.split('.').pop().toLowerCase()
   download(raw,base()+(ext==='txt'&&sourceText===original.value?'':'_Upload')+'.'+ext)
+  progress(true,true)
  }
  async function copy(text,output,field){
   try{
    await navigator.clipboard.writeText(text)
+   if(field!==draft){
+    if(!current||active()!==text)return
+    progress(true,true)
+   }
    output.textContent='Copied as plain text.'
   }catch{
+   if(field!==draft&&(!current||active()!==text))return
    if(field===draft)draft.select()
    else{
     $('plainVersion').open=true

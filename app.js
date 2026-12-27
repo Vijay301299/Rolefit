@@ -12,7 +12,7 @@ const prep=setupPrepare($)
 const icons={help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.1',upload:'M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5',file:'M14 2H5v20h14V7l-5-5v6h5M12 18v-7l-3 3m3-3 3 3',clip:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h4',star:'M10 4Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 4M19 2v6m-3-3h6'}
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+icons[b.dataset.i]+'"/></svg>'))
 let target, readVersion=0, sourceName='', busy=false, reportData={matches:[],missing:[]}
-const delivery=setupDelivery($,()=>{if(phone.matches)switchTab(1);draft.focus()},()=>target===cv,()=>busy)
+const delivery=setupDelivery($,()=>{if(phone.matches)switchTab(1);draft.focus()},()=>target===cv,()=>busy,previewProgress)
 const vaultKey='rolefit-resumes-v1'
 const words=value=>{const n=(value.match(/\S+/g)||[]).length;return n+' word'+(n===1?'':'s')}
 const pasteIcon=$('paste').cloneNode(true)
@@ -29,7 +29,10 @@ function show(name=''){
  $('paste').textContent='Replace file';error.textContent=''
  ready()
 }
+let beforeUndoAll=null
 function forgetDraft(){
+ beforeUndoAll=null
+ $('restoreEdits').hidden=true
  prep.reset()
  specificity.clear()
  generation++;reportData={matches:[],missing:[]}
@@ -102,12 +105,13 @@ if(!cv.value.trim()){error.textContent='Upload, paste or build a resume to conti
 error.textContent=''
 let targeted=!!jd.value.trim()
 $('analysis').hidden=!targeted
-step('three',3,true)
+$('result').prepend($('resumeSteps'))
+previewProgress(false)
 let r=targeted?tailor(cv.value,jd.value,$('role').value.trim()):{text:cv.value,matches:[],missing:[]}
 openResults(targeted);draft.value=r.text;review(r);$('start').hidden=true;$('result').hidden=false
 $('reviewTitle').focus({preventScroll:true});scrollTo(0,0)
 }
-window.back=()=>{delivery.clear();prep.reset();ready();generation++;$('start').hidden=false;$('result').hidden=true;error.textContent='';step('three',3,false);scrollTo(0,0)}
+window.back=()=>{beforeUndoAll=null;$('tool').prepend($('resumeSteps'));delivery.clear();prep.reset();ready();generation++;$('start').hidden=false;$('result').hidden=true;error.textContent='';scrollTo(0,0)}
 $('editInputs').onclick=window.back
 $('next').onclick=()=>{window.back();if(restore){try{let saved=localStorage.getItem('baseResume');if(saved){cv.value=saved;remember.checked=true;show("Remembered resume")}}catch{}restore=false}$('role').value=$('company').value='';jd.value='';jd.oninput();jd.focus()}
 let generation=0,restore=false
@@ -124,8 +128,25 @@ report($,jd.value,{matches,missing,reasons,quotes})
 status(!modelReady?'Local keyword tailoring active. On-device AI requires a compatible browser and model.':'AI suggestions run on this device. Review the wording before applying.')
 draft.oninput()
 }
+$('undoAll').onclick=()=>{
+ const prior=draft.value
+ draft.value=$('original').value
+ draft.oninput()
+ beforeUndoAll=prior
+ $('restoreEdits').hidden=false
+ $('undoNotice').textContent='All changes undone. You can restore them until you edit this draft.'
+}
+$('restoreEdits').onclick=()=>{
+ if(beforeUndoAll===null)return
+ draft.value=beforeUndoAll
+ draft.oninput()
+ $('undoNotice').textContent='Your edits have been restored.'
+}
 draft.oninput=()=>{
-delivery.invalidate()
+ beforeUndoAll=null
+ $('restoreEdits').hidden=true
+ $('undoAll').hidden=draft.value===$('original').value
+ delivery.invalidate()
 $('info').textContent=words(draft.value)+' · Review all dates, skills and achievements before exporting.'
 $('undoNotice').textContent=''
 recommendations($,draft.value,reportData.missing,reportData.matches,!!jd.value.trim())
@@ -246,9 +267,29 @@ function step(id,number,done){
  el.classList.toggle('done',done)
  el.setAttribute('aria-label','Step '+number+(done?' complete':''))
 }
+function progress(stage,finished=false){
+ const hasResume=!!cv.value.trim(),hasJob=!!jd.value.trim()
+ const items=$('resumeSteps').children
+ for(let i=0;i<items.length;i++){
+  if(i+1===stage)items[i].setAttribute('aria-current','step')
+  else items[i].removeAttribute('aria-current')
+ }
+ step('one',1,hasResume)
+ step('two',2,hasJob)
+ if(!hasJob&&stage>=3){
+  $('two').textContent='–'
+  $('two').setAttribute('aria-label','Step 2 skipped')
+ }
+ step('three',3,stage===4)
+ step('four',4,finished)
+}
+function previewProgress(open,finished=false){
+ $('result').classList.toggle('previewActive',open)
+ if($('resumeSteps').parentElement===$('result'))progress(open?4:3,finished)
+}
 function ready(){
  const added=!!cv.value.trim()
- step('one',1,added);step('two',2,!!jd.value.trim())
+ if($('resumeSteps').parentElement===$('tool'))progress(added?2:1)
  for(const id of ['zone','attach','paste','builder','library','sampleFill'])$(id).disabled=busy
  $('go').disabled=!added||busy
  $('hintGo').hidden=added&&!busy
